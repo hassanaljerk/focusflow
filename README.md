@@ -1,15 +1,12 @@
 # FocusFlow — واجهات Flutter
 
-تطبيق واجهات (UI) لتطبيق تركيز ومهام، مبني بـ Flutter.
+تطبيق واجهات (UI) لتركيز ومهام، مبني بـ Flutter.
 
 ## المحتويات
-- `lib/main.dart` — نقطة التشغيل الرئيسية.
+- `lib/main.dart` — النسخة الحالية: ملف واحد مستقل يحتوي كل الشاشات والألوان والمكوّنات.
 - `lib/main_preview.dart` — نقطة تشغيل للمعاينة فقط.
-- `lib/focusflow/`
-  - `ff_theme.dart` — الألوان والوضع الفاتح/الداكن.
-  - `ff_widgets.dart` — المكوّنات المشتركة (بطاقات، أزرار، شريط سفلي، حلقات تقدّم).
-  - `ff_screens.dart` — الشاشات: Home, Tasks, Review, History.
-  - `focusflow_shell.dart` — الهيكل الذي يربط الشاشات مع التنقل السفلي.
+- `lib/focusflow/` — النسخة المعيارية السابقة (مقسّمة إلى وحدات)، محفوظة للمرجع فقط
+  ولم تعد مستوردة من `main.dart`.
 
 ## التشغيل محلياً
 المستودع يحتوي على كود `lib/` فقط، لذلك أنشئ مشروع Flutter أولاً:
@@ -18,6 +15,12 @@
 flutter create . --project-name focusflow_app --platforms=android,web
 flutter pub get
 flutter run
+```
+
+أو للمعاينة على الشبكة المحلية:
+
+```bash
+flutter run -d web-server --web-port 8080 --web-hostname 0.0.0.0
 ```
 
 ## معاينة الواجهات
