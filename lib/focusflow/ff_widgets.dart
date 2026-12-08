@@ -183,10 +183,10 @@ class RoundIcon extends StatelessWidget {
       );
 }
 
-class Badge extends StatelessWidget {
+class FBadge extends StatelessWidget {
   final String text;
   final Color color;
-  const Badge(this.text, this.color, {super.key});
+  const FBadge(this.text, this.color, {super.key});
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),

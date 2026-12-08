@@ -299,7 +299,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         t: t,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Badge(badge, badgeColor),
+            FBadge(badge, badgeColor),
             const Spacer(),
             Icon(Icons.event_rounded, color: t.sub, size: 18),
           ]),
