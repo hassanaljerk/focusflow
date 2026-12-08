@@ -8,16 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: subositos/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - run: |
+      - name: Ensure Flutter project scaffold
+        run: |
           if [ ! -f "pubspec.yaml" ]; then
-            flutter create . --project-name focusflow_app
-            git checkout -- lib/
+            flutter create . --project-name focusflow_app --platforms=android
+            git checkout -- lib/ || true
           fi
-          flutter pub get
-          flutter build apk --release
+      - run: flutter pub get
+      - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: focusflow-release-apk

@@ -1,20 +1,32 @@
-# FocusFlow Flutter UI starter
+# FocusFlow — واجهات Flutter
 
-## Contents
-- `main.dart`: Single-file Flutter UI prototype with Home, Tasks, Review, History, Dark Mode and Light Mode.
+تطبيق واجهات (UI) لتطبيق تركيز ومهام، مبني بـ Flutter.
 
-## How to try it
-1. Create a Flutter project or use your existing Flutter project.
-2. Copy `main.dart` into `lib/main.dart` (make a backup of your existing file first).
-3. Run `flutter run`.
+## المحتويات
+- `lib/main.dart` — نقطة التشغيل الرئيسية.
+- `lib/main_preview.dart` — نقطة تشغيل للمعاينة فقط.
+- `lib/focusflow/`
+  - `ff_theme.dart` — الألوان والوضع الفاتح/الداكن.
+  - `ff_widgets.dart` — المكوّنات المشتركة (بطاقات، أزرار، شريط سفلي، حلقات تقدّم).
+  - `ff_screens.dart` — الشاشات: Home, Tasks, Review, History.
+  - `focusflow_shell.dart` — الهيكل الذي يربط الشاشات مع التنقل السفلي.
 
-## Important integration notes
-This is a UI starter/prototype, not a production-ready replacement for your existing app.
-- Sample tasks and history statistics are in-memory demo data.
-- The timer runs locally while the app is open.
-- Completing a task adds it to the demo Review list.
-- The Review button opens the Home timer in Review Mode.
-- Persist tasks, timer sessions, review stages, and schedules using your existing database/repositories.
-- Implement real date-based Due Today / Upcoming / Overdue filtering in your existing state-management architecture.
-- Adapt widgets to your existing app rather than blindly replacing existing project files.
-- `withValues(alpha: ...)` requires a recent Flutter version. If your Flutter SDK is older, replace it with `withOpacity(...)`.
+## التشغيل محلياً
+المستودع يحتوي على كود `lib/` فقط، لذلك أنشئ مشروع Flutter أولاً:
+
+```bash
+flutter create . --project-name focusflow_app --platforms=android,web
+flutter pub get
+flutter run
+```
+
+## معاينة الواجهات
+- **متصفح:** تُبنى نسخة الويب وتُنشر تلقائياً على GitHub Pages عند كل دفع إلى `main`
+  عبر `.github/workflows/web_preview.yml`.
+- **أندرويد:** يُبنى ملف APK عبر `.github/workflows/build_apk.yml`
+  ويُحمَّل من تبويب Actions ← Artifacts ← `focusflow-release-apk`.
+
+## ملاحظات
+- البيانات (المهام والإحصاءات) تجريبية في الذاكرة، وليست متصلة بقاعدة بيانات.
+- المؤقّت يعمل أثناء فتح التطبيق فقط.
+- هذا نموذج واجهات وليس بديلاً جاهزاً للإنتاج.
