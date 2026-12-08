@@ -1,0 +1,24 @@
+name: Build Flutter APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subositos/flutter-action@v2
+        with:
+          channel: 'stable'
+      - run: |
+          if [ ! -f "pubspec.yaml" ]; then
+            flutter create . --project-name focusflow_app
+            git checkout -- lib/
+          fi
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: focusflow-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
