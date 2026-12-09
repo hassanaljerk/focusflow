@@ -175,6 +175,9 @@ Both jobs green on `ubuntu-latest` with Flutter **3.35.7**:
 | `flutter build web --release` | `✓ Built build/web` |
 | artifacts | `focusflow-apk`, `focusflow-web` |
 
+After merging into `main` (commit `15bd779`), run 48334559156 on `main` is also green: analyze
+8.2 s, 20 tests, APK 48.0 MB, web built.
+
 The APK dropped 48.9 → 48.0 MB once the PNG assets stopped being bundled (run 48307235079 → 48313306423).
 
 ## Why Flutter is pinned to 3.35.7
@@ -262,4 +265,9 @@ replace every `package:flutter/material.dart` import with `material_ui` and re-r
   and both themes).
 - Runtime behaviour on a real Android device (haptics, system sound, `shared_preferences`
   round-trip after a real restart) — the APK is built but not installed here.
-- The `.github` workflow has never been run on `main`; it ran on `agent/focusflow-v2`.
+
+## Merge status
+
+PR #1 merged into `main` on 2026-12-09 (merge commit `15bd779`). The workflow now runs on `main`:
+run 48334559156 is green (analyze 8.2 s, 20 tests, APK 48.0 MB, web built). The first project's
+`build_apk.yml` / `web_preview.yml` are gone with the old tree; only `build-apk.yml` remains.
