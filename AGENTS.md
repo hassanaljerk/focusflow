@@ -22,14 +22,17 @@ lib/core/palette.dart   Palette ThemeExtension (light/dark), brandGradient/brand
                         uiText/displayText, buildTheme
 lib/core/strings.dart   S: every user-facing string in ar + en, Arabic-Indic digits, plurals
 lib/core/app_state.dart Task, ReviewItem, FocusTimer (ChangeNotifier), AppState (ChangeNotifier), AppScope
-lib/core/widgets.dart   Pressable, Asset3D, Surface, Tag, CountBadge, IconBtn, ScreenTitle,
+lib/core/widgets.dart   Pressable, Surface, Tag, CountBadge, IconBtn, ScreenTitle,
                         PillButton, Segmented, CheckDot, ProgressRing, motion(), isRtl()
+lib/core/art.dart       code-drawn art: CalendarClockArt, ClockArt (CustomPainter, palette-aware)
 lib/screens/home_screen.dart     header (theme + language), FocusDial (60 ticks), task pill, controls
 lib/screens/tasks_screen.dart    filters Segmented, reorderable list, add field
 lib/screens/review_screen.dart   banner, pinned interval bar, due/upcoming/all tabs, cards, smart timer
 lib/screens/history_screen.dart  week/month/year, record card, stats, bar chart, progress + checklist
 assets/fonts/           IBM Plex Sans Arabic (300..700) + ReemKufi-Variable + OFL licenses
-assets/images/          Fluent 3D emoji PNGs (some *_dark variants) + LICENSE files
+assets/images/          Fluent 3D emoji PNGs + LICENSE files. NOT referenced by lib/ and NOT
+                        bundled (removed from pubspec assets); kept on disk, never delete.
+                        All UI art is drawn in code (`lib/core/art.dart`, Material icons).
 design/reference.png    OWNER-ONLY reference image. Never read, analyze, move, rename, delete,
                         never add to pubspec assets, never load in the app.
 test/                   widget tests (T5)
@@ -43,6 +46,10 @@ test/                   widget tests (T5)
   gradient (`bgTop` → `bgBottom`), 22 px cards with a soft brand-tinted shadow plus a hairline
   border, gradient brand buttons (`brand` → `brandAlt`) with a coloured shadow, floating rounded
   bottom nav. One brand family; pill buttons.
+- **No bitmap images in the UI** (owner instruction, 2026-12-09): the calendar+clock, the small
+  clock and every decorative badge are drawn with `CustomPainter` (`lib/core/art.dart`) or Material
+  icons; `assets/images/` is no longer declared in `pubspec.yaml`. A widget test asserts that no
+  `Image` widget exists on any tab.
 - Home: round dial with 60 tick marks that turn off as time passes, big timer digits in the
   centre, task pill below, then Start / Pause / Reset. Top bar: sun-moon theme toggle on one
   side, language toggle on the other.
@@ -218,6 +225,17 @@ replace every `package:flutter/material.dart` import with `material_ui` and re-r
 - History: `_RecordCard` shows the best day streak for the selected range above the stat tiles;
   bars got a brand gradient.
 - Added two tests: ordering + pinned bar, and the record card per range (16 → 18 tests).
+
+### 2026-12-09 (images removed, art restored)
+- Owner: keep the design unchanged, remove the images, and bring back the code-drawn elements
+  because they look better.
+- `Asset3D` and every `Image.asset` call are gone; `assets/images/` was removed from the pubspec
+  `assets:` list (files and licenses stay on disk untouched, so the APK no longer carries them).
+- New `lib/core/art.dart`: `CalendarClockArt` (port of the first project's `CalendarClockPainter`,
+  now palette-aware so it works in dark mode) and `ClockArt`. Used in the Review header/banner,
+  the smart-timer card and the History header. Stat tiles use tinted icon discs; the theme toggle
+  uses sun/moon Material icons.
+- Added a test that walks all four tabs and asserts `find.byType(Image)` is empty (18 → 19 tests).
 
 ## UNVERIFIED
 

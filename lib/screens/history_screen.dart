@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/art.dart';
 import '../core/palette.dart';
 import '../core/strings.dart';
 import '../core/widgets.dart';
@@ -77,7 +78,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 24),
       children: [
-        ScreenTitle(s.historyTitle, trailing: const Asset3D('calendar', 40)),
+        ScreenTitle(s.historyTitle, trailing: const CalendarClockArt(size: 44, withClock: false)),
         Segmented(
           labels: [s.week, s.month, s.year],
           index: _range,
@@ -90,15 +91,30 @@ class _HistoryScreenState extends State<HistoryScreen> {
         Row(
           children: [
             Expanded(
-              child: _Stat(asset: 'check_mark_button', value: s.d(data.sessions), label: s.statSessions),
+              child: _Stat(
+                icon: Icons.check_circle,
+                color: p.ok,
+                value: s.d(data.sessions),
+                label: s.statSessions,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _Stat(asset: 'timer_clock', value: s.hoursShort(data.hours), label: s.statFocus),
+              child: _Stat(
+                icon: Icons.schedule,
+                color: p.brandAlt,
+                value: s.hoursShort(data.hours),
+                label: s.statFocus,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _Stat(asset: 'trophy', value: s.d(data.streak), label: s.statStreak),
+              child: _Stat(
+                icon: Icons.emoji_events,
+                color: p.warn,
+                value: s.d(data.streak),
+                label: s.statStreak,
+              ),
             ),
           ],
         ),
@@ -222,9 +238,15 @@ class _RecordCard extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.asset, required this.value, required this.label});
+  const _Stat({
+    required this.icon,
+    required this.color,
+    required this.value,
+    required this.label,
+  });
 
-  final String asset;
+  final IconData icon;
+  final Color color;
   final String value;
   final String label;
 
@@ -236,7 +258,17 @@ class _Stat extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
       child: Column(
         children: [
-          Asset3D(asset, 38),
+          // قرص ملوّن بأيقونة مرسومة (بديل صورة PNG)
+          Container(
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: tint(color, .14),
+            ),
+            child: Icon(icon, size: 21, color: color),
+          ),
           const SizedBox(height: 6),
           Text(value, style: displayText(p.ink, 24, height: 1.1)),
           const SizedBox(height: 2),

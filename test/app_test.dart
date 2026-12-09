@@ -340,4 +340,13 @@ void main() {
 
     await teardown(tester, state);
   });
+
+  testWidgets('every screen is drawn in code, with no bitmap images', (tester) async {
+    final state = await pumpApp(tester, english: false);
+    for (final tab in const ['المهام', 'المراجعة', 'السجل', 'الرئيسية']) {
+      await goTab(tester, tab);
+      expect(find.byType(Image), findsNothing, reason: 'bitmap image on $tab');
+    }
+    await teardown(tester, state);
+  });
 }

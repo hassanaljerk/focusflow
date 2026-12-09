@@ -50,10 +50,11 @@ class _HomeHeader extends StatelessWidget {
               turns: Tween<double>(begin: .6, end: 1).animate(anim),
               child: ScaleTransition(scale: anim, child: child),
             ),
-            child: Asset3D(
-              app.dark ? 'sun' : 'crescent_moon',
-              26,
+            child: Icon(
+              app.dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
               key: ValueKey<bool>(app.dark),
+              size: 24,
+              color: app.dark ? p.warn : p.brand,
             ),
           ),
         ),

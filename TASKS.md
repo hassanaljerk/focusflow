@@ -16,7 +16,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
       interval bar, history record card, theme/lang, ar/en × light/dark, 320px)
 - [x] T6 Completion — persistence (`Store`/`PrefsStore`), finish feedback (haptic + sound +
       snackbar), background-correct timer from a stored end timestamp
-- [x] T7 Polish check vs Design spec (dark `_dark` images used through `Asset3D`)
+- [x] T7 Polish check vs Design spec (code-drawn art in `lib/core/art.dart`, no bitmap images)
 - [x] T8 APK via GitHub Actions — `✓ Built ... app-release.apk (48.8MB)`, artifact `focusflow-apk`
 - [x] T9 Final report
 
@@ -49,3 +49,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
   sorted ascending by `ReviewItem.days`.
 - 2026-12-09: History gained a "personal record" card (best day streak per range) above the three
   stat tiles.
+- 2026-12-09 (owner instruction): keep the design as-is, remove the images, and restore the
+  code-drawn elements (they look better). `Asset3D`/`Image.asset` were deleted from the UI and
+  `assets/images/` was dropped from the pubspec asset list; the files and their licenses remain on
+  disk. The first project's calendar+clock painter is back in `lib/core/art.dart`, palette-aware.

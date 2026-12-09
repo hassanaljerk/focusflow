@@ -65,36 +65,6 @@ class _PressableState extends State<Pressable> {
   }
 }
 
-/// صورة ثلاثية الأبعاد. في الوضع الليلي تُستبدل بنسخة _dark إن وُجدت.
-class Asset3D extends StatelessWidget {
-  const Asset3D(this.name, this.size, {super.key});
-
-  final String name;
-  final double size;
-
-  static const Set<String> _hasDark = {
-    'spiral_calendar',
-    'calendar',
-    'bar_chart',
-    'alarm_clock',
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final file = (isDark && _hasDark.contains(name)) ? '${name}_dark' : name;
-    return Image.asset(
-      'assets/images/$file.png',
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.medium,
-      excludeFromSemantics: true,
-      errorBuilder: (_, __, ___) => SizedBox(width: size, height: size),
-    );
-  }
-}
-
 /// بطاقة ناعمة: زوايا ٢٢ وظل ملوّن خفيف (على طريقة المشروع الأول)،
 /// مع حدّ شعري رفيع يبقي الحافة واضحة على الخلفيات المتدرّجة.
 class Surface extends StatelessWidget {

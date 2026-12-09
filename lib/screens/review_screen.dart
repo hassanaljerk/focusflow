@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
+import '../core/art.dart';
 import '../core/palette.dart';
 import '../core/strings.dart';
 import '../core/widgets.dart';
@@ -33,7 +34,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       children: [
         ScreenTitle(
           s.reviewTitle,
-          trailing: Asset3D('spiral_calendar', 40),
+          trailing: const CalendarClockArt(size: 46),
         ),
         // فترات المراجعة مثبّتة أعلى الشاشة، تبقى ظاهرة أثناء التمرير.
         const Padding(
@@ -89,7 +90,18 @@ class _Banner extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          const Asset3D('brain', 52),
+          // أيقونة «الذاكرة» داخل قرص فاتح (رسم بالكود، بلا صورة)
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: p.surface,
+              border: Border.all(color: tint(p.brand, .18)),
+            ),
+            child: Icon(Icons.psychology, size: 30, color: p.brand),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -341,8 +353,8 @@ class _SmartTimerCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Asset3D('high_voltage', 30),
-              const SizedBox(width: 8),
+              Icon(Icons.bolt, size: 26, color: p.warn),
+              const SizedBox(width: 6),
               Text(s.smartTitle, style: displayText(p.ink, 18)),
             ],
           ),
@@ -369,7 +381,7 @@ class _SmartTimerCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Asset3D('alarm_clock', 40),
+                const ClockArt(size: 40),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
