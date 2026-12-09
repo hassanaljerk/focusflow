@@ -1,35 +1,25 @@
-# FocusFlow — واجهات Flutter
+# FocusFlow
 
-تطبيق واجهات (UI) لتركيز ومهام، مبني بـ Flutter.
+تطبيق Flutter عربي أولاً (RTL) مع وضع ليلي وإنجليزية احتياطية.
 
-## المحتويات
-- `lib/main.dart` — النسخة الحالية: ملف واحد مستقل يحتوي كل الشاشات والألوان والمكوّنات.
-- `lib/main_preview.dart` — نقطة تشغيل للمعاينة فقط.
-- `lib/focusflow/` — النسخة المعيارية السابقة (مقسّمة إلى وحدات)، محفوظة للمرجع فقط
-  ولم تعد مستوردة من `main.dart`.
-
-## التشغيل محلياً
-المستودع يحتوي على كود `lib/` فقط، لذلك أنشئ مشروع Flutter أولاً:
-
-```bash
-flutter create . --project-name focusflow_app --platforms=android,web
-flutter pub get
-flutter run
+## التشغيل
 ```
-
-أو للمعاينة على الشبكة المحلية:
-
-```bash
+flutter create focusflow
+# انسخ lib و assets و pubspec.yaml من الأرشيف فوق المشروع
+flutter pub get
 flutter run -d web-server --web-port 8080 --web-hostname 0.0.0.0
 ```
 
-## معاينة الواجهات
-- **متصفح:** تُبنى نسخة الويب وتُنشر تلقائياً على GitHub Pages عند كل دفع إلى `main`
-  عبر `.github/workflows/web_preview.yml`.
-- **أندرويد:** يُبنى ملف APK عبر `.github/workflows/build_apk.yml`
-  ويُحمَّل من تبويب Actions ← Artifacts ← `focusflow-release-apk`.
+## البنية
+- lib/core/palette.dart: ألوان الوضعين والخطوط
+- lib/core/strings.dart: كل النصوص + الأرقام الهندية + صيغ المثنى والجمع
+- lib/core/app_state.dart: الحالة (الوضع الليلي، اللغة، المؤقت، المهام)
+- lib/core/widgets.dart: المكونات المشتركة
+- lib/core/art.dart: رسوم مرسومة بالكود (تقويم + ساعة، ساعة صغيرة)
+- lib/screens/: الشاشات الأربع
 
-## ملاحظات
-- البيانات (المهام والإحصاءات) تجريبية في الذاكرة، وليست متصلة بقاعدة بيانات.
-- المؤقّت يعمل أثناء فتح التطبيق فقط.
-- هذا نموذج واجهات وليس بديلاً جاهزاً للإنتاج.
+## الأصول والتراخيص
+- كل الرسوم في الواجهة مرسومة بالكود (`CustomPainter`)؛ لا تُستخدم أي صور نقطية.
+- `assets/images/` (Fluent UI Emoji 3D، MIT) محفوظ على القرص لكنه غير مُضمَّن في الحزمة.
+- الأيقونات: Material Icons المدمجة في Flutter.
+- الخطوط: IBM Plex Sans Arabic وReem Kufi (OFL)
