@@ -31,7 +31,7 @@ const _week = _Range(
   sessions: 18,
   hours: 9,
   streak: 5,
-  record: 12,
+  record: 7,
   progress: 85,
 );
 const _month = _Range(

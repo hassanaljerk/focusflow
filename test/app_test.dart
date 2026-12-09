@@ -332,7 +332,7 @@ void main() {
     await goTab(tester, 'History');
 
     expect(find.text('Personal record'), findsOneWidget);
-    expect(find.text('12 days'), findsOneWidget); // أسبوع: ١٢ يوماً
+    expect(find.text('7 days'), findsOneWidget); // أسبوع: ٧ أيام (أطول من الأيام الحالية)
 
     await tester.tap(find.descendant(of: find.byType(Segmented), matching: find.text('Year')));
     await tester.pumpAndSettle();
