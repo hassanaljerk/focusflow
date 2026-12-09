@@ -160,19 +160,19 @@ Local alternative (needs an Android SDK + Java 17, not available in this proot):
   slow I/O. Flutter SDK itself is installed inside the Ubuntu rootfs (ext4).
 - Storage already accessible (`~/storage/downloads` works), no `termux-setup-storage` needed.
 
-## Verified (CI run 48303686406, branch `agent/focusflow-v2`, commit `e7989db`)
+## Verified (CI run 48313306423, branch `agent/focusflow-v2`, commit `d70acc9`)
 
 Both jobs green on `ubuntu-latest` with Flutter **3.35.7**:
 
 | step | result |
 |---|---|
-| `flutter analyze` | `No issues found! (ran in 11.7s)` |
-| `flutter test` | `🎉 18 tests passed.` |
-| `flutter build apk --release` | `✓ Built build/app/outputs/flutter-apk/app-release.apk (48.9MB)` |
+| `flutter analyze` | `No issues found! (ran in 9.5s)` |
+| `flutter test` | `🎉 19 tests passed.` |
+| `flutter build apk --release` | `✓ Built build/app/outputs/flutter-apk/app-release.apk (48.0MB)` |
 | `flutter build web --release` | `✓ Built build/web` |
 | artifacts | `focusflow-apk`, `focusflow-web` |
 
-(Earlier green run 48293174914 on commit `080b84c`: analyze clean, 16 tests, APK 48.8 MB.)
+The APK dropped 48.9 → 48.0 MB once the PNG assets stopped being bundled (run 48307235079 → 48313306423).
 
 ## Why Flutter is pinned to 3.35.7
 
