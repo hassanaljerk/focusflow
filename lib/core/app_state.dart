@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -191,9 +190,9 @@ class FocusTimer extends ChangeNotifier {
 
 /// حالة التطبيق: الوضع الليلي، اللغة، التبويب، المهام، المراجعات.
 class AppState extends ChangeNotifier {
-  AppState({Store? store, FocusTimer? timer, DateTime Function()? clock})
+  AppState({Store? store, FocusTimer? focusTimer, DateTime Function()? clock})
       : _store = store ?? MemoryStore(),
-        timer = timer ?? FocusTimer(clock: clock) {
+        timer = focusTimer ?? FocusTimer(clock: clock) {
     _restore();
     current = tasks.firstWhere((t) => !t.done, orElse: () => tasks.first);
     timer.configure(current!.minutes);

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../core/app_state.dart';
 import '../core/palette.dart';
@@ -70,7 +69,7 @@ class _HomeHeader extends StatelessWidget {
         IconBtn(
           label: s.toggleLang,
           onTap: app.toggleLocale,
-          child: PhosphorIcon(PhosphorIconsDuotone.translate, size: 22, color: p.ink),
+          child: Icon(Icons.translate, size: 22, color: p.ink),
         ),
       ],
     );
@@ -298,8 +297,8 @@ class _TaskPill extends StatelessWidget {
                     style: uiText(p.ink, 17, weight: FontWeight.w600),
                   ),
                 ),
-                PhosphorIcon(
-                  isRtl(context) ? PhosphorIconsRegular.caretLeft : PhosphorIconsRegular.caretRight,
+                Icon(
+                  isRtl(context) ? Icons.chevron_left : Icons.chevron_right,
                   size: 20,
                   color: p.muted,
                 ),
@@ -377,7 +376,7 @@ class _TaskSheet extends StatelessWidget {
                               ),
                             ),
                             if (identical(t, app.current))
-                              PhosphorIcon(PhosphorIconsFill.checkCircle, size: 22, color: p.brand),
+                              Icon(Icons.check_circle, size: 22, color: p.brand),
                           ],
                         ),
                       ),
@@ -418,7 +417,7 @@ class _Controls extends StatelessWidget {
           children: [
             PillButton(
               label: label,
-              icon: timer.running ? PhosphorIconsFill.timer : PhosphorIconsFill.play,
+              icon: timer.running ? Icons.timer : Icons.play_arrow,
               onTap: timer.running ? null : timer.start,
               dim: false,
             ),
@@ -428,7 +427,7 @@ class _Controls extends StatelessWidget {
                 Expanded(
                   child: PillButton(
                     label: s.pause,
-                    icon: PhosphorIconsRegular.pause,
+                    icon: Icons.pause,
                     filled: false,
                     height: 52,
                     onTap: timer.running ? timer.pause : null,
@@ -438,7 +437,7 @@ class _Controls extends StatelessWidget {
                 Expanded(
                   child: PillButton(
                     label: s.reset,
-                    icon: PhosphorIconsRegular.arrowCounterClockwise,
+                    icon: Icons.refresh,
                     filled: false,
                     height: 52,
                     onTap: timer.isIdle ? null : timer.reset,

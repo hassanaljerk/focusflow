@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../core/palette.dart';
 import '../core/strings.dart';
@@ -269,8 +268,8 @@ class _ReviewChecklist extends StatelessWidget {
                     style: uiText(i <= 2 ? p.ink : p.muted, 14, weight: FontWeight.w500),
                   ),
                 ),
-                PhosphorIcon(
-                  i <= 2 ? PhosphorIconsFill.checkCircle : PhosphorIconsRegular.circle,
+                Icon(
+                  i <= 2 ? Icons.check_circle : Icons.radio_button_unchecked,
                   size: 21,
                   color: i <= 2 ? p.ok : tint(p.muted, .7),
                 ),

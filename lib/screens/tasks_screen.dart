@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../core/app_state.dart';
 import '../core/palette.dart';
@@ -58,7 +57,7 @@ class _TasksScreenState extends State<TasksScreen> {
             filled: true,
             label: s.hintTask,
             onTap: _focus.requestFocus,
-            child: PhosphorIcon(PhosphorIconsBold.plus, size: 20, color: p.onBrand),
+            child: Icon(Icons.add, size: 20, color: p.onBrand),
           ),
         ),
         Padding(
@@ -75,7 +74,7 @@ class _TasksScreenState extends State<TasksScreen> {
           child: shown.isEmpty
               ? _Empty(text: _filter == 3 ? s.emptyReviewTasks : s.emptyTasks)
               : ReorderableListView.builder(
-                  padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 8),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                   buildDefaultDragHandles: false,
                   itemCount: shown.length,
                   onReorder: (o, n) {
@@ -123,8 +122,8 @@ class _TasksScreenState extends State<TasksScreen> {
                     child: Transform(
                       alignment: Alignment.center,
                       transform: Matrix4.diagonal3Values(isRtl(context) ? -1 : 1, 1, 1),
-                      child: PhosphorIcon(
-                        PhosphorIconsFill.paperPlaneTilt,
+                      child: Icon(
+                        Icons.send,
                         size: 22,
                         color: p.onBrand,
                       ),
@@ -172,7 +171,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      PhosphorIcon(PhosphorIconsRegular.clock, size: 15, color: p.muted),
+                      Icon(Icons.schedule, size: 15, color: p.muted),
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
@@ -194,7 +193,7 @@ class _TasksScreenState extends State<TasksScreen> {
                 index: i,
                 child: Padding(
                   padding: const EdgeInsets.all(12),
-                  child: PhosphorIcon(PhosphorIconsRegular.dotsSixVertical, size: 22, color: p.muted),
+                  child: Icon(Icons.drag_indicator, size: 22, color: p.muted),
                 ),
               ),
           ],
@@ -218,7 +217,7 @@ class _Empty extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PhosphorIcon(PhosphorIconsDuotone.checkSquare, size: 44, color: p.muted),
+            Icon(Icons.check_box_outlined, size: 44, color: p.muted),
             const SizedBox(height: 12),
             Text(text, textAlign: TextAlign.center, style: uiText(p.muted, 15, height: 1.6)),
           ],

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'palette.dart';
 
@@ -280,7 +279,7 @@ class PillButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              PhosphorIcon(icon, size: compact ? 18 : 22, color: fg),
+              Icon(icon, size: compact ? 18 : 22, color: fg),
               SizedBox(width: compact ? 6 : 8),
               Text(
                 label,
@@ -411,7 +410,7 @@ class CheckDot extends StatelessWidget {
         scale: on ? 1 : 0,
         duration: motion(context, 260),
         curve: Curves.easeOutBack,
-        child: PhosphorIcon(PhosphorIconsBold.check, size: size * .58, color: p.onBrand),
+        child: Icon(Icons.check, size: size * .58, color: p.onBrand),
       ),
     );
   }

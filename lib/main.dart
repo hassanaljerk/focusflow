@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'core/app_state.dart';
 import 'core/palette.dart';
@@ -159,15 +158,15 @@ class _NavBar extends StatelessWidget {
 
     final due = app.dueReviews.length;
     final items = <(IconData, IconData, String, int)>[
-      (PhosphorIconsRegular.house, PhosphorIconsFill.house, s.navHome, 0),
-      (PhosphorIconsRegular.checkSquare, PhosphorIconsFill.checkSquare, s.navTasks, 0),
+      (Icons.home_outlined, Icons.home, s.navHome, 0),
+      (Icons.check_box_outlined, Icons.check_box, s.navTasks, 0),
       (
-        PhosphorIconsRegular.arrowsClockwise,
-        PhosphorIconsBold.arrowsClockwise,
+        Icons.autorenew,
+        Icons.autorenew,
         s.navReview,
         due
       ),
-      (PhosphorIconsRegular.chartBar, PhosphorIconsFill.chartBar, s.navHistory, 0),
+      (Icons.bar_chart, Icons.bar_chart, s.navHistory, 0),
     ];
 
     return Container(
@@ -205,7 +204,7 @@ class _NavBar extends StatelessWidget {
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
-                                PhosphorIcon(
+                                Icon(
                                   app.tab == i ? items[i].$2 : items[i].$1,
                                   size: 24,
                                   color: app.tab == i ? p.brand : p.muted,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../core/app_state.dart';
 import '../core/palette.dart';
@@ -141,7 +140,7 @@ class _ReviewCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    PhosphorIcon(PhosphorIconsRegular.clock, size: 17, color: p.muted),
+                    Icon(Icons.schedule, size: 17, color: p.muted),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
@@ -160,7 +159,7 @@ class _ReviewCard extends StatelessWidget {
           item.due
               ? PillButton(
                   label: s.startReview,
-                  icon: PhosphorIconsFill.play,
+                  icon: Icons.play_arrow,
                   height: 44,
                   compact: true,
                   onTap: () => app.startReview(item),
@@ -168,8 +167,8 @@ class _ReviewCard extends StatelessWidget {
               : PillButton(
                   label: s.viewLabel,
                   icon: isRtl(context)
-                      ? PhosphorIconsRegular.caretLeft
-                      : PhosphorIconsRegular.caretRight,
+                      ? Icons.chevron_left
+                      : Icons.chevron_right,
                   height: 44,
                   compact: true,
                   filled: false,
@@ -232,7 +231,7 @@ class _ScheduleCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              PhosphorIcon(PhosphorIconsDuotone.arrowsClockwise, size: 28, color: p.brand),
+              Icon(Icons.autorenew, size: 28, color: p.brand),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -291,7 +290,7 @@ class _Step extends StatelessWidget {
             color: done ? p.brand : p.brandSoft,
           ),
           child: done
-              ? PhosphorIcon(PhosphorIconsBold.check, size: 16, color: p.onBrand)
+              ? Icon(Icons.check, size: 16, color: p.onBrand)
               : Text(label, style: uiText(p.ink, 13, weight: FontWeight.w700, height: 1.1)),
         ),
         const SizedBox(height: 6),
