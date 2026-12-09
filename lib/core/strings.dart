@@ -100,10 +100,7 @@ class S {
   String get startReview => t('ابدأ المراجعة', 'Start review');
   String get notDueYet => t('لم يحن موعدها بعد', 'Not due yet');
   String get viewLabel => t('عرض', 'View');
-  String get scheduleTitle => t('جدول المراجعة', 'Review schedule');
   String get intervalsTitle => t('فترات المراجعة', 'Review intervals');
-  String get scheduleSub => t('مبني على منحنى النسيان لإبنغهاوس',
-      'Based on the Ebbinghaus forgetting curve');
   String get smartTitle => t('المؤقت الذكي', 'Smart timer');
   String get smartPre => t('تستغرق جلسة المراجعة ', 'A review session takes ');
   String get smartRange => ar ? '${d(25)}٪ – ${d(30)}٪' : '25% – 30%';
