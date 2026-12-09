@@ -513,17 +513,18 @@ class _RoundButton extends StatelessWidget {
     final p = context.pal;
     final enabled = onTap != null;
     final fg = filled ? p.onBrand : p.ink;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Pressable(
-          onTap: onTap,
-          semanticLabel: label,
-          scale: .94,
-          child: AnimatedOpacity(
-            duration: motion(context, 200),
-            opacity: enabled ? 1 : .45,
-            child: Container(
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: label,
+      scale: .96,
+      // النص داخل منطقة اللمس كي يعمل الضغط على التسمية أيضاً.
+      child: AnimatedOpacity(
+        duration: motion(context, 200),
+        opacity: enabled ? 1 : .45,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
               width: size,
               height: size,
               alignment: Alignment.center,
@@ -536,25 +537,25 @@ class _RoundButton extends StatelessWidget {
               ),
               child: Icon(icon, size: size * .42, color: fg),
             ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: size + 6,
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: uiText(
-              filled ? p.brand : p.muted,
-              11.5,
-              weight: FontWeight.w600,
-              height: 1.2,
+            const SizedBox(height: 8),
+            SizedBox(
+              width: size + 6,
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: uiText(
+                  filled ? p.brand : p.muted,
+                  11.5,
+                  weight: FontWeight.w600,
+                  height: 1.2,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
