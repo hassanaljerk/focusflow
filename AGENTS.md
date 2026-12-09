@@ -16,17 +16,18 @@ Chosen because it is the newest of four copies found under `~/storage/downloads/
 ## Folder structure
 
 ```
-pubspec.yaml            name: focusflow, sdk >=3.2.0 <4.0.0, deps: flutter_localizations, phosphor_flutter
-lib/main.dart           FocusFlowApp (MaterialApp, themes, locale) + Shell (4 pages + bottom nav)
-lib/core/palette.dart   Palette ThemeExtension (light/dark), uiText/displayText, buildTheme
+pubspec.yaml            name: focusflow, sdk >=3.2.0 <4.0.0, deps: flutter_localizations, shared_preferences
+lib/main.dart           FocusFlowApp (MaterialApp, themes, locale) + Shell (gradient + floating nav)
+lib/core/palette.dart   Palette ThemeExtension (light/dark), brandGradient/brandShadow/cardShadow,
+                        uiText/displayText, buildTheme
 lib/core/strings.dart   S: every user-facing string in ar + en, Arabic-Indic digits, plurals
 lib/core/app_state.dart Task, ReviewItem, FocusTimer (ChangeNotifier), AppState (ChangeNotifier), AppScope
 lib/core/widgets.dart   Pressable, Asset3D, Surface, Tag, CountBadge, IconBtn, ScreenTitle,
                         PillButton, Segmented, CheckDot, ProgressRing, motion(), isRtl()
 lib/screens/home_screen.dart     header (theme + language), FocusDial (60 ticks), task pill, controls
 lib/screens/tasks_screen.dart    filters Segmented, reorderable list, add field
-lib/screens/review_screen.dart   banner, due/upcoming/all tabs, review cards, schedule, smart timer
-lib/screens/history_screen.dart  week/month/year, stats, bar chart, progress ring + checklist
+lib/screens/review_screen.dart   banner, pinned interval bar, due/upcoming/all tabs, cards, smart timer
+lib/screens/history_screen.dart  week/month/year, record card, stats, bar chart, progress + checklist
 assets/fonts/           IBM Plex Sans Arabic (300..700) + ReemKufi-Variable + OFL licenses
 assets/images/          Fluent 3D emoji PNGs (some *_dark variants) + LICENSE files
 design/reference.png    OWNER-ONLY reference image. Never read, analyze, move, rename, delete,
@@ -38,10 +39,15 @@ test/                   widget tests (T5)
 
 - Arabic-first, RTL; English second. Light: lilac paper `#F6F3FB`, white surfaces, brand `#5B3FD9`.
   Dark: midnight `#0B0A14`, surfaces `#13111F`, brand `#8B72FF`.
-- Thin 1px borders instead of shadows; one brand colour; rounded cards ~18–20px; pill buttons.
+- Visual language (merged from the first project, 2026-12-09): lavender top-to-bottom screen
+  gradient (`bgTop` → `bgBottom`), 22 px cards with a soft brand-tinted shadow plus a hairline
+  border, gradient brand buttons (`brand` → `brandAlt`) with a coloured shadow, floating rounded
+  bottom nav. One brand family; pill buttons.
 - Home: round dial with 60 tick marks that turn off as time passes, big timer digits in the
   centre, task pill below, then Start / Pause / Reset. Top bar: sun-moon theme toggle on one
   side, language toggle on the other.
+- Review: the 1 → 3 → 7 → 14 → 30 day schedule is a fixed bar under the title (outside the
+  scrolling list) and the cards are sorted by interval.
 - Fonts: IBM Plex Sans Arabic for UI (family `Plex`), Reem Kufi for headings + timer digits
   (family `Kufi`). Arabic-Indic digits in Arabic.
 - Bottom nav: 4 tabs — Home, Tasks, Review (count badge), History.
@@ -147,17 +153,19 @@ Local alternative (needs an Android SDK + Java 17, not available in this proot):
   slow I/O. Flutter SDK itself is installed inside the Ubuntu rootfs (ext4).
 - Storage already accessible (`~/storage/downloads` works), no `termux-setup-storage` needed.
 
-## Verified (CI run 48293174914, branch `agent/focusflow-v2`, commit `080b84c`)
+## Verified (CI run 48303686406, branch `agent/focusflow-v2`, commit `e7989db`)
 
 Both jobs green on `ubuntu-latest` with Flutter **3.35.7**:
 
 | step | result |
 |---|---|
-| `flutter analyze` | `No issues found! (ran in 10.0s)` |
-| `flutter test` | `🎉 16 tests passed.` |
-| `flutter build apk --release` | `✓ Built build/app/outputs/flutter-apk/app-release.apk (48.8MB)` |
+| `flutter analyze` | `No issues found! (ran in 11.7s)` |
+| `flutter test` | `🎉 18 tests passed.` |
+| `flutter build apk --release` | `✓ Built build/app/outputs/flutter-apk/app-release.apk (48.9MB)` |
 | `flutter build web --release` | `✓ Built build/web` |
-| artifacts | `focusflow-apk` (23,578,255 B zip), `focusflow-web` (11,830,007 B zip) |
+| artifacts | `focusflow-apk`, `focusflow-web` |
+
+(Earlier green run 48293174914 on commit `080b84c`: analyze clean, 16 tests, APK 48.8 MB.)
 
 ## Why Flutter is pinned to 3.35.7
 
@@ -193,6 +201,23 @@ replace every `package:flutter/material.dart` import with `material_ui` and re-r
   the Phosphor/IconData breakage, an off-screen test surface, and two genuine overflows
   (`PillButton` labels, the review card's outer Row at 320 px).
 - Final run: analyze clean, 16/16 tests, APK + web artifacts uploaded.
+
+### 2026-12-09 (design merge, second pass)
+- Owner asked to merge with the first project (`origin/main`), biased toward its design, with no
+  new images, keeping every feature, plus a record number in History, review intervals pinned to
+  the top of the Review screen, and review tasks sorted by interval.
+- Checked `origin/main` first: 9 files, **no `pubspec.yaml`, no `assets/`, zero `Image.asset`
+  usages** — it draws its illustrations in code. So "no new images" means the existing
+  `assets/images/*` stay untouched; nothing was added or removed.
+- Applied the first project's language in `palette.dart` (`bgTop`/`bgBottom`, `brandAlt`,
+  `brandGradient`, `brandShadow`, `cardShadow`), `Surface` (22 px + soft shadow + hairline),
+  `PillButton`/`IconBtn` (gradient + shadow), `Shell` (gradient behind every screen) and `_NavBar`
+  (floating rounded card).
+- Review: `_ScheduleCard` became `_IntervalBar`, rendered in a `Column` **outside** the scrolling
+  `ListView`, and the list is sorted ascending by `ReviewItem.days`.
+- History: `_RecordCard` shows the best day streak for the selected range above the stat tiles;
+  bars got a brand gradient.
+- Added two tests: ordering + pinned bar, and the record card per range (16 → 18 tests).
 
 ## UNVERIFIED
 

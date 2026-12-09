@@ -11,8 +11,9 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] T3 Build web — `✓ Built build/web`, artifact `focusflow-web` (11.8 MB zip) from CI
 - [x] T4 Layout & RTL review by reading code (directional APIs, mirroring, LTR digits, 44px
       targets, Semantics, RTL-aware bars) + 320px @1.3 widget test
-- [x] T5 Logic & tests — **16 tests passed** in CI (timer start/pause/reset/finish, background gap,
-      tasks add/toggle/filter/reorder, review→home, theme/lang, ar/en × light/dark, 320px)
+- [x] T5 Logic & tests — **18 tests passed** in CI run 48303686406 (timer start/pause/reset/finish,
+      background gap, tasks add/toggle/filter/reorder, review→home, review ordering + pinned
+      interval bar, history record card, theme/lang, ar/en × light/dark, 320px)
 - [x] T6 Completion — persistence (`Store`/`PrefsStore`), finish feedback (haptic + sound +
       snackbar), background-correct timer from a stored end timestamp
 - [x] T7 Polish check vs Design spec (dark `_dark` images used through `Asset3D`)
