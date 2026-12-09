@@ -14,8 +14,8 @@ void main() {
         expect(Directionality.of(scaffold), lang == 'ar' ? TextDirection.rtl : TextDirection.ltr);
         expect(Theme.of(scaffold).brightness, dark ? Brightness.dark : Brightness.light);
 
-        // أرقام هندية في العربية ولاتينية في الإنجليزية، بترتيب LTR داخل RTL.
-        expect(find.text(lang == 'ar' ? '٣٠:٠٠' : '30:00'), findsOneWidget);
+        // أرقام المؤقّت لاتينية في اللغتين (tnum) كي تبقى ثابتة أثناء العدّ.
+        expect(find.text('30:00'), findsOneWidget);
 
         for (final tab in const ['Tasks', 'Review', 'History']) {
           await goTab(tester, lang == 'ar' ? _arTab(tab) : tab);

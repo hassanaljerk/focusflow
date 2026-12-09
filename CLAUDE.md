@@ -50,13 +50,16 @@ test/                   widget tests (T5)
   clock and every decorative badge are drawn with `CustomPainter` (`lib/core/art.dart`) or Material
   icons; `assets/images/` is no longer declared in `pubspec.yaml`. A widget test asserts that no
   `Image` widget exists on any tab.
-- Home: round dial with 60 tick marks that turn off as time passes, big timer digits in the
-  centre, task pill below, then Start / Pause / Reset. Top bar: sun-moon theme toggle on one
+- Home: round dial with a continuous progress arc (rounded caps, brand gradient, soft glow) that
+  fills as time passes; big timer digits in the centre in IBM Plex Light with tabular Western
+  numerals (`29:54`, `FontFeature.tabularFigures()`) so they never jitter. Task pill below, then a
+  single row of circular controls: Reset — Play/Pause — Skip. Top bar: sun-moon theme toggle on one
   side, language toggle on the other.
 - Review: the 1 → 3 → 7 → 14 → 30 day schedule is a fixed bar under the title (outside the
   scrolling list) and the cards are sorted by interval.
-- Fonts: IBM Plex Sans Arabic for UI (family `Plex`), Reem Kufi for headings + timer digits
-  (family `Kufi`). Arabic-Indic digits in Arabic.
+- Fonts: IBM Plex Sans Arabic for UI (family `Plex`), Reem Kufi for headings (family `Kufi`).
+  Arabic-Indic digits in Arabic, **except the timer readout**, which uses Western tabular digits
+  in both languages (owner request, 2026-12-09).
 - Bottom nav: 4 tabs — Home, Tasks, Review (count badge), History.
 
 ## Rules
@@ -236,6 +239,21 @@ replace every `package:flutter/material.dart` import with `material_ui` and re-r
   the smart-timer card and the History header. Stat tiles use tinted icon discs; the theme toggle
   uses sun/moon Material icons.
 - Added a test that walks all four tabs and asserts `find.byType(Image)` is empty (18 → 19 tests).
+
+### 2026-12-09 (timer screen refresh)
+- Owner forwarded a design note: continuous rounded progress ring with gradient/glow, cleaner
+  thinner timer digits with tabular Western numerals, and one row of circular controls with a
+  merged Play/Pause in the centre plus Reset and Skip.
+- `DialPainter` now paints a track circle + a swept `SweepGradient` arc with `StrokeCap.round`,
+  a blurred glow underneath and the breathing inner halo. The 60 tick marks are gone.
+- Timer digits: `Plex` Light 300 at 66 px, `FontFeature.tabularFigures()`, LTR — `30:00` in both
+  locales (the only place Western digits are used in Arabic; everything else stays Arabic-Indic).
+  The dial caption now reads "Focusing" while the timer runs.
+- `_Controls` is a single `Row` of `_RoundButton`s: Reset (56) — Play/Pause (84, gradient) — Skip
+  (56), each with a small label so the text finders and accessibility keep working.
+- `AppState.skip()` moves to the next unfinished task (wrapping, skipping completed ones) and
+  resets the timer; new string `s.skip`.
+- New test: skip selects the next unfinished task and resets the duration (19 → 20 tests).
 
 ## UNVERIFIED
 

@@ -53,3 +53,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
   code-drawn elements (they look better). `Asset3D`/`Image.asset` were deleted from the UI and
   `assets/images/` was dropped from the pubspec asset list; the files and their licenses remain on
   disk. The first project's calendar+clock painter is back in `lib/core/art.dart`, palette-aware.
+- 2026-12-09 (owner instruction): timer screen refresh — continuous rounded progress arc with a
+  brand gradient and soft glow instead of 60 tick marks; Plex Light timer digits with tabular
+  Western numerals (no jitter); controls merged into one row of circular buttons (Reset —
+  Play/Pause — Skip). `AppState.skip()` added.

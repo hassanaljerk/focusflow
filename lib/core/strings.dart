@@ -69,6 +69,7 @@ class S {
   String get newSession => t('جلسة جديدة', 'New session');
   String get pause => t('إيقاف مؤقت', 'Pause');
   String get reset => t('إعادة', 'Reset');
+  String get skip => t('تخطي', 'Skip');
   String get selectTask => t('اختر المهمة', 'Choose a task');
   String get reviewPrefix => t('مراجعة', 'Review');
   String get timerDone => t('انتهى الوقت. أحسنت!', 'Time is up. Well done!');

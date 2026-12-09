@@ -129,7 +129,7 @@ class _FocusDialState extends State<FocusDial> with SingleTickerProviderStateMix
             final p = context.pal;
             final s = S.of(context);
             return Semantics(
-              label: '${timer.isReview ? s.reviewTime : s.focusTime} ${s.d(timer.clock)}',
+              label: '${timer.isReview ? s.reviewTime : s.focusTime} ${timer.clock}',
               child: SizedBox(
                 width: dial,
                 height: dial,
@@ -139,32 +139,45 @@ class _FocusDialState extends State<FocusDial> with SingleTickerProviderStateMix
                     painter: DialPainter(
                       progress: timer.progress,
                       active: p.brand,
-                      track: tint(p.muted, .32),
+                      activeAlt: p.brandAlt,
+                      track: tint(p.brand, .14),
                       face: p.surface,
                       rim: p.line,
                       glow: Curves.easeInOut.transform(_breath.value),
+                      stroke: dial * .05,
                     ),
                     child: Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           SizedBox(
-                            width: dial * .74,
+                            width: dial * .70,
                             child: Directionality(
                               textDirection: TextDirection.ltr,
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
-                                  s.d(timer.clock),
+                                  timer.clock,
                                   maxLines: 1,
-                                  style: displayText(p.ink, 66, weight: 600, height: 1.0),
+                                  // أرقام لاتينية بأرقام جدولية (tnum) كي لا تهتز
+                                  // أثناء العدّ، بخط Plex الرقيق.
+                                  style: TextStyle(
+                                    fontFamily: kUi,
+                                    color: p.ink,
+                                    fontSize: 66,
+                                    fontWeight: FontWeight.w300,
+                                    height: 1.0,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                           Text(
-                            timer.isReview ? s.reviewTime : s.focusTime,
+                            timer.running
+                                ? s.focusing
+                                : (timer.isReview ? s.reviewTime : s.focusTime),
                             style: uiText(p.muted, 16),
                           ),
                         ],
@@ -181,31 +194,35 @@ class _FocusDialState extends State<FocusDial> with SingleTickerProviderStateMix
   }
 }
 
+/// قوس تقدّم متصل بحواف مستديرة وتدرّج وتوهّج ناعم (بدل العلامات المتقطّعة).
 class DialPainter extends CustomPainter {
   DialPainter({
     required this.progress,
     required this.active,
+    required this.activeAlt,
     required this.track,
     required this.face,
     required this.rim,
     required this.glow,
+    required this.stroke,
   });
 
   final double progress; // نسبة الوقت المنقضي 0..1
   final Color active;
+  final Color activeAlt;
   final Color track;
   final Color face;
   final Color rim;
   final double glow;
-
-  static const int _ticks = 60;
+  final double stroke;
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
-    final r = size.width / 2;
-    final faceR = r - 30;
+    final ringR = size.width / 2 - stroke / 2 - 1;
+    final faceR = ringR - stroke - 4;
 
+    // وجه القرص
     canvas.drawCircle(c, faceR, Paint()..color = face);
     canvas.drawCircle(
       c,
@@ -216,6 +233,7 @@ class DialPainter extends CustomPainter {
         ..strokeWidth = 1,
     );
 
+    // وهج داخلي خفيف يتنفّس أثناء التشغيل
     if (glow > 0) {
       canvas.drawCircle(
         c,
@@ -230,38 +248,65 @@ class DialPainter extends CustomPainter {
       );
     }
 
-    final elapsed = progress.clamp(0.0, 1.0) * _ticks;
-    for (var i = 0; i < _ticks; i++) {
-      final major = i % 5 == 0;
-      final len = major ? 16.0 : 9.0;
-      final a = -math.pi / 2 + i * 2 * math.pi / _ticks;
-      final dir = Offset(math.cos(a), math.sin(a));
+    // المسار الكامل
+    canvas.drawCircle(
+      c,
+      ringR,
+      Paint()
+        ..color = track
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round,
+    );
 
-      double k; // 0 = منطفئة، 1 = مضيئة
-      if (i + 1 <= elapsed) {
-        k = 0;
-      } else if (i >= elapsed) {
-        k = 1;
-      } else {
-        k = i + 1 - elapsed;
-      }
+    final value = progress.clamp(0.0, 1.0);
+    if (value <= 0) return;
 
-      final paint = Paint()
-        ..color = Color.lerp(track, active, k)!
-        ..strokeWidth = major ? 3.2 : 2.2
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(c + dir * (r - 4 - len), c + dir * (r - 4), paint);
-    }
+    final rect = Rect.fromCircle(center: c, radius: ringR);
+    final sweep = 2 * math.pi * value;
+
+    // توهّج ناعم أسفل القوس
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      sweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke * 1.5
+        ..strokeCap = StrokeCap.round
+        ..color = active.withAlpha((30 + 34 * glow).round())
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+    );
+
+    // القوس المتدرّج نفسه
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      sweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round
+        ..shader = SweepGradient(
+          startAngle: -math.pi / 2,
+          endAngle: 3 * math.pi / 2,
+          colors: [activeAlt, active],
+        ).createShader(rect),
+    );
   }
 
   @override
   bool shouldRepaint(DialPainter o) =>
       o.progress != progress ||
       o.active != active ||
+      o.activeAlt != activeAlt ||
       o.track != track ||
       o.face != face ||
       o.rim != rim ||
-      o.glow != glow;
+      o.glow != glow ||
+      o.stroke != stroke;
 }
 
 // ───────────────────────── المهمة الحالية ─────────────────────────
@@ -405,50 +450,111 @@ class _Controls extends StatelessWidget {
       listenable: timer,
       builder: (context, _) {
         final String label;
+        final IconData icon;
         if (timer.isDone) {
           label = s.newSession;
+          icon = Icons.replay;
         } else if (timer.running) {
-          label = s.focusing;
+          label = s.pause;
+          icon = Icons.pause;
         } else if (timer.isIdle) {
           label = s.start;
+          icon = Icons.play_arrow;
         } else {
           label = s.resume;
+          icon = Icons.play_arrow;
         }
-        return Column(
+        // زر واحد يدمج التشغيل/الإيقاف، ويرافقه إعادة وتخطي في صف واحد.
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            PillButton(
-              label: label,
-              icon: timer.running ? Icons.timer : Icons.play_arrow,
-              onTap: timer.running ? null : timer.start,
-              dim: false,
+            _RoundButton(
+              icon: Icons.refresh,
+              label: s.reset,
+              onTap: timer.isIdle ? null : timer.reset,
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: PillButton(
-                    label: s.pause,
-                    icon: Icons.pause,
-                    filled: false,
-                    height: 52,
-                    onTap: timer.running ? timer.pause : null,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: PillButton(
-                    label: s.reset,
-                    icon: Icons.refresh,
-                    filled: false,
-                    height: 52,
-                    onTap: timer.isIdle ? null : timer.reset,
-                  ),
-                ),
-              ],
+            _RoundButton(
+              icon: icon,
+              label: label,
+              size: 84,
+              filled: true,
+              onTap: timer.running ? timer.pause : timer.start,
+            ),
+            _RoundButton(
+              icon: isRtl(context) ? Icons.skip_previous : Icons.skip_next,
+              label: s.skip,
+              onTap: app.skip,
             ),
           ],
         );
       },
+    );
+  }
+}
+
+/// زر دائري بأيقونة ونص صغير تحته. الممتلئ يستخدم تدرّج العلامة وظلّها.
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.size = 56,
+    this.filled = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final double size;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final enabled = onTap != null;
+    final fg = filled ? p.onBrand : p.ink;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Pressable(
+          onTap: onTap,
+          semanticLabel: label,
+          scale: .94,
+          child: AnimatedOpacity(
+            duration: motion(context, 200),
+            opacity: enabled ? 1 : .45,
+            child: Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: filled ? null : p.surface,
+                gradient: filled ? brandGradient(p) : null,
+                border: filled ? null : Border.all(color: p.line),
+                boxShadow: filled ? brandShadow(p) : cardShadow(context, p),
+              ),
+              child: Icon(icon, size: size * .42, color: fg),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: size + 6,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: uiText(
+              filled ? p.brand : p.muted,
+              11.5,
+              weight: FontWeight.w600,
+              height: 1.2,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

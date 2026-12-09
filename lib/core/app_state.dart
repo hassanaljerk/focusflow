@@ -280,6 +280,21 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// «تخطي»: ينتقل إلى أول مهمة غير مكتملة بعد الحالية (ويلفّ حول القائمة)،
+  /// ويصفّر المؤقّت على مدّتها. إن كانت كل المهام مكتملة ينتقل للتالية كما هي.
+  void skip() {
+    if (tasks.isEmpty) return;
+    final i = current == null ? -1 : tasks.indexOf(current!);
+    for (var k = 1; k <= tasks.length; k++) {
+      final t = tasks[(i + k) % tasks.length];
+      if (!t.done) {
+        selectTask(t);
+        return;
+      }
+    }
+    selectTask(tasks[(i + 1) % tasks.length]);
+  }
+
   void toggleDone(Task t) {
     t.done = !t.done;
     notifyListeners();

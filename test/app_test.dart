@@ -261,6 +261,22 @@ void main() {
     await teardown(tester, state);
   });
 
+  testWidgets('skip moves to the next unfinished task and resets the timer', (tester) async {
+    final state = await pumpApp(tester, english: true);
+    final first = state.current!;
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    expect(state.current, isNot(first));
+    expect(state.current!.en, 'Work on Project'); // تخطّى المكتملة
+    expect(state.timer.isIdle, isTrue);
+    expect(state.timer.total, 50 * 60);
+    expect(find.text('50:00'), findsOneWidget);
+
+    await teardown(tester, state);
+  });
+
   testWidgets('theme and language toggles keep tasks and tab', (tester) async {
     final handle = tester.ensureSemantics();
     final state = await pumpApp(tester, english: true);
