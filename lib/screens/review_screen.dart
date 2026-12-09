@@ -113,68 +113,87 @@ class _ReviewCard extends StatelessWidget {
         ? '${s.reviewNo(item.n)}$sep${s.agoDays(item.days)}'
         : '${s.reviewNo(item.n)}$sep${s.inDays(item.days)}';
 
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Tag(item.due ? s.dueToday : s.upcoming, tagColor),
+        const SizedBox(height: 10),
+        Text(
+          item.name(s.ar),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: displayText(p.ink, 19),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          sub,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: uiText(p.muted, 13.5),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Icon(Icons.schedule, size: 17, color: p.muted),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                s.estimate(item.minutes, item.pct),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: uiText(p.muted, 13.5),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final button = item.due
+        ? PillButton(
+            label: s.startReview,
+            icon: Icons.play_arrow,
+            height: 44,
+            compact: true,
+            onTap: () => app.startReview(item),
+          )
+        : PillButton(
+            label: s.viewLabel,
+            icon: isRtl(context) ? Icons.chevron_left : Icons.chevron_right,
+            height: 44,
+            compact: true,
+            filled: false,
+            onTap: () => _showUpcoming(context, item),
+          );
+
     return Surface(
       radius: 20,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: LayoutBuilder(
+        builder: (context, c) {
+          // على الشاشات الضيقة (٣٢٠ بكسل) أو مع خط مكبَّر، الزر يُكدَّس تحت
+          // النص بدل أن يزاحمه.
+          if (c.maxWidth < 300) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Tag(item.due ? s.dueToday : s.upcoming, tagColor),
+                details,
                 const SizedBox(height: 10),
-                Text(
-                  item.name(s.ar),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: displayText(p.ink, 19),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  sub,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: uiText(p.muted, 13.5),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(Icons.schedule, size: 17, color: p.muted),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        s.estimate(item.minutes, item.pct),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: uiText(p.muted, 13.5),
-                      ),
-                    ),
-                  ],
-                ),
+                Align(alignment: AlignmentDirectional.centerEnd, child: button),
               ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          item.due
-              ? PillButton(
-                  label: s.startReview,
-                  icon: Icons.play_arrow,
-                  height: 44,
-                  compact: true,
-                  onTap: () => app.startReview(item),
-                )
-              : PillButton(
-                  label: s.viewLabel,
-                  icon: isRtl(context)
-                      ? Icons.chevron_left
-                      : Icons.chevron_right,
-                  height: 44,
-                  compact: true,
-                  filled: false,
-                  onTap: () => _showUpcoming(context, item),
-                ),
-        ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(flex: 3, child: details),
+              const SizedBox(width: 10),
+              Flexible(
+                flex: 2,
+                child: Align(alignment: AlignmentDirectional.centerEnd, child: button),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
