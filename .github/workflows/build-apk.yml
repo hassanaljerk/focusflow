@@ -7,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,8 +24,11 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate missing platform folders
-        run: flutter create --platforms=android,web --project-name focusflow .
+      - name: Generate Android and web scaffolding
+        run: |
+          flutter create --platforms=android,web --project-name focusflow /tmp/scaffold
+          cp -r /tmp/scaffold/android /tmp/scaffold/web .
+          rm -f test/widget_test.dart
 
       - name: Dependencies
         run: flutter pub get
@@ -43,4 +47,36 @@ jobs:
         with:
           name: focusflow-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate web scaffolding
+        run: |
+          flutter create --platforms=web --project-name focusflow /tmp/scaffold
+          cp -r /tmp/scaffold/web .
+          rm -f test/widget_test.dart
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Build web
+        run: flutter build web --release
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: focusflow-web
+          path: build/web
           if-no-files-found: error

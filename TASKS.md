@@ -3,22 +3,36 @@
 Project: `/storage/emulated/0/Download/focusflow_ui/FocusFlow-package/focusflow`
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
-- [~] T1 Environment (proot Ubuntu + Flutter stable, web target)
-- [ ] T2 Analysis (`flutter pub get`, `flutter analyze`, assets/fonts exist)
-- [ ] T3 Build + run on web (build web, serve 8080, curl 200)
-- [ ] T4 Layout & RTL review (directional APIs, mirroring, LTR digits, 44px targets, Semantics, 320px @1.3 text scale test)
-- [ ] T5 Logic & tests (timer, tasks, review→home, theme/lang, ar/en × light/dark)
-- [ ] T6 Completion (shared_preferences persistence, finish feedback, background-correct timer via end timestamp)
-- [ ] T7 Polish check vs Design spec (dark `_dark` images)
-- [ ] T8 APK via GitHub Actions workflow + docs
-- [ ] T9 Final report (re-run analyze + tests, update docs)
+- [x] T1 Environment — **changed by owner**: no local Flutter/Android SDK. Verification moved to
+      GitHub Actions runners. (proot Ubuntu + arm64 Dart was set up and worked, but the 733 MB
+      SDK download at 20–150 KB/s made local builds impractical.)
+- [~] T2 Analysis — code adapted + assets verified on disk; `flutter analyze` runs in CI
+- [~] T3 Build web — `flutter build web --release` runs in the `web` CI job
+- [x] T4 Layout & RTL review by reading code (directional APIs, mirroring, LTR digits, 44px
+      targets, Semantics, RTL-aware bars) + 320px @1.3 widget test
+- [x] T5 Logic & tests written (`test/app_test.dart`, `test/layout_test.dart`); run in CI
+- [x] T6 Completion — persistence (`Store`/`PrefsStore`), finish feedback (haptic + sound +
+      snackbar), background-correct timer from a stored end timestamp
+- [x] T7 Polish check vs Design spec (dark `_dark` images used through `Asset3D`)
+- [x] T8 APK via GitHub Actions (`.github/workflows/build-apk.yml`) + docs
+- [ ] T9 Final report — after the first green run
 
 ## Decisions log
 
-- 2026-12-09: Chose `FocusFlow-package/focusflow` as project root — newest of 4 copies (pubspec mtime 12:13 vs 23:26 previous day) and the only one without duplicate `main(1).dart` / `README(1).md` junk.
-- 2026-12-09: Termux mirrors download at ~7–10 KB/s while `storage.googleapis.com` gives ~200 KB/s, so the Flutter SDK is fetched as the official linux archive instead of `git clone` (github.com/codeload returned 0 bytes in 25 s). The archive is x64, so `bin/cache/dart-sdk` is deleted and the flutter tool re-fetches the arm64 Dart SDK itself.
-- 2026-12-09: `pkg install proot-distro` wanted 661 MB (python/pip/tk/llvm) at 7 KB/s, so only `proot` was installed (3 small packages) and the official `ubuntu-base-24.04.3-base-arm64` rootfs was extracted by hand.
-- 2026-12-09: Rootfs extraction needed `--hard-dereference`; two hardlinks (`perl5.38.2`, `uncompress`) still fail on Android app storage — harmless, `perl` and `gunzip` exist.
-- 2026-12-09: **proot could not exec any guest binary** until `LD_PRELOAD` was cleared: Termux exports `libtermux-exec-ld-preload.so`, which is invisible inside the guest. `~/ubuntu.sh` unsets `LD_PRELOAD`/`LD_LIBRARY_PATH` before `exec proot`.
-- 2026-12-09: Timer rewritten to derive the remaining time from a stored end timestamp (`_endsAt`) instead of decrementing ticks, with an injectable clock so tests can advance time without waiting.
-- 2026-12-09: Persistence goes through a small `Store` interface (`MemoryStore` for tests, `PrefsStore` over `shared_preferences` for the app) so widget tests need no platform channels.
+- 2026-12-09: Chose `FocusFlow-package/focusflow` as project root — newest of 4 copies (pubspec
+  mtime 12:13 vs 23:26 previous day) and the only one without duplicate `main(1).dart` /
+  `README(1).md` junk.
+- 2026-12-09: Timer derives the remaining time from a stored end timestamp (`_endsAt`) instead of
+  decrementing ticks; the clock is injectable so tests advance time without waiting.
+- 2026-12-09: Persistence goes through a small `Store` interface (`MemoryStore` in tests,
+  `PrefsStore` over `shared_preferences` in the app) so widget tests need no platform channels.
+- 2026-12-09: Review filter on Tasks now lists tasks whose name matches a review that is due today
+  (previously it showed completed tasks, which contradicted the label).
+- 2026-12-09: Ring and dial sweep clockwise in both directions; a clock-like sweep is the sensible
+  reading order for a timer, and the icon/label pair carries the direction. Bars grow bottom-up and
+  the row order flips with `Directionality`, so the chart reads right-to-left in Arabic.
+- 2026-12-09: Phosphor 2.1.0 icons are `IconData` subclasses (`PhosphorFlatIconData extends
+  PhosphorIconData extends IconData`) — verified against the published package archive, so the
+  `(IconData, IconData, String, int)` nav tuples are valid.
+- 2026-12-09 (owner instruction): do not download Flutter or the Android SDK in Termux. All
+  analysis, tests, web build and APK build happen on GitHub runners.

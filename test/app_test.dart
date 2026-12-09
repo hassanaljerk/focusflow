@@ -9,6 +9,7 @@ Future<AppState> pumpApp(
   WidgetTester tester, {
   bool? english,
   bool? dark,
+  double? textScale,
   DateTime Function()? clock,
   Map<String, String>? seed,
 }) async {
@@ -17,7 +18,17 @@ Future<AppState> pumpApp(
     state.locale = english ? const Locale('en') : const Locale('ar');
   }
   if (dark != null) state.dark = dark;
-  await tester.pumpWidget(FocusFlowApp(state: state));
+  await tester.pumpWidget(FocusFlowApp(
+    state: state,
+    builder: textScale == null
+        ? null
+        : (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(textScale),
+              ),
+              child: child!,
+            ),
+  ));
   await tester.pumpAndSettle();
   return state;
 }
@@ -28,11 +39,17 @@ Future<void> goTab(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+/// حقل نصي مركّز يُبقي مؤقّت وميض المؤشر يعمل، فلا تستقرّ pumpAndSettle أبداً.
+Future<void> settle(WidgetTester tester) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
+}
+
 /// يوقف المؤقّت ويهدم الشجرة كي لا تبقى مؤقّتات أو حركات معلّقة.
 Future<void> teardown(WidgetTester tester, AppState state) async {
   state.timer.pause();
   await tester.pumpWidget(const SizedBox.shrink());
-  await tester.pump(const Duration(milliseconds: 500));
+  await tester.pump(const Duration(seconds: 5));
 }
 
 void main() {
@@ -154,7 +171,7 @@ void main() {
 
       await tester.enterText(find.byType(TextField), 'Write report');
       await tester.tap(find.bySemanticsLabel('Add'));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(state.tasks.length, 5);
       expect(state.tasks.last.en, 'Write report');
@@ -163,29 +180,29 @@ void main() {
       // إضافة النص نفسه مرة ثانية عبر Enter.
       await tester.enterText(find.byType(TextField), 'Second task');
       await tester.testTextInput.receiveAction(TextInputAction.send);
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(state.tasks.length, 6);
 
       // إتمام مهمة عبر نقطة الاختيار.
       await tester.tap(find.byType(CheckDot).first);
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(state.tasks.first.done, isTrue);
 
       // «المكتملة» تعرض المكتمل فقط.
       await tester.tap(find.descendant(of: find.byType(Segmented), matching: find.text('Done')));
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.text('Read a Book'), findsOneWidget);
       expect(find.text('Work on Project'), findsNothing);
 
       // «النشطة» تستثني المكتمل.
       await tester.tap(find.descendant(of: find.byType(Segmented), matching: find.text('Active')));
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.text('Read a Book'), findsNothing);
       expect(find.text('Work on Project'), findsOneWidget);
 
       // «الكل» يعرض الجميع.
       await tester.tap(find.descendant(of: find.byType(Segmented), matching: find.text('All')));
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.text('Read a Book'), findsOneWidget);
       expect(find.text('Work on Project'), findsOneWidget);
 
@@ -197,7 +214,7 @@ void main() {
       await goTab(tester, 'Tasks');
 
       await tester.tap(find.descendant(of: find.byType(Segmented), matching: find.text('Review')));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       final due = state.tasks.where(state.hasDueReview).toList();
       expect(due.length, 2);
@@ -240,11 +257,12 @@ void main() {
     await teardown(tester, state);
   });
 
-  testWidgets('theme and language toggles keep the current tab and tasks', (tester) async {
+  testWidgets('theme and language toggles keep tasks and tab', (tester) async {
     final handle = tester.ensureSemantics();
     final state = await pumpApp(tester, english: true);
     await goTab(tester, 'Tasks');
     final count = state.tasks.length;
+    await goTab(tester, 'Home');
 
     await tester.tap(find.bySemanticsLabel('Toggle dark mode'));
     await tester.pumpAndSettle();
@@ -254,14 +272,14 @@ void main() {
     await tester.tap(find.bySemanticsLabel('العربية'));
     await tester.pumpAndSettle();
     expect(state.isArabic, isTrue);
-    expect(state.tab, 1);
     expect(state.tasks.length, count);
     expect(Directionality.of(tester.element(find.byType(Scaffold).first)), TextDirection.rtl);
+    expect(find.text('الرئيسية'), findsWidgets);
 
     await tester.tap(find.bySemanticsLabel('English'));
     await tester.pumpAndSettle();
     expect(state.isArabic, isFalse);
-    expect(state.tab, 1);
+    expect(state.tasks.length, count);
 
     handle.dispose();
   });

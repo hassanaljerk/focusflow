@@ -19,10 +19,13 @@ Future<void> main() async {
 }
 
 class FocusFlowApp extends StatefulWidget {
-  const FocusFlowApp({super.key, this.state});
+  const FocusFlowApp({super.key, this.state, this.builder});
 
   /// يُمرَّر في الاختبارات بحالة معزولة (تخزين في الذاكرة وساعة قابلة للتحكم).
   final AppState? state;
+
+  /// يُمرَّر في الاختبارات لفرض مقياس نص كبير بلا الاعتماد على إعدادات النظام.
+  final TransitionBuilder? builder;
 
   @override
   State<FocusFlowApp> createState() => _FocusFlowAppState();
@@ -93,6 +96,7 @@ class _FocusFlowAppState extends State<FocusFlowApp> with WidgetsBindingObserver
             themeMode: dark ? ThemeMode.dark : ThemeMode.light,
             themeAnimationDuration: const Duration(milliseconds: 420),
             themeAnimationCurve: Curves.easeInOut,
+            builder: widget.builder,
             home: const Shell(),
           );
         },

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:focusflow/core/app_state.dart';
 import 'package:focusflow/main.dart';
 
 import 'app_test.dart' show pumpApp, goTab;
@@ -9,7 +8,7 @@ void main() {
   for (final lang in const ['ar', 'en']) {
     for (final dark in const [false, true]) {
       testWidgets('renders $lang ${dark ? 'dark' : 'light'} on every tab', (tester) async {
-        final state = await pumpApp(tester, english: lang == 'en', dark: dark);
+        await pumpApp(tester, english: lang == 'en', dark: dark);
         expect(tester.takeException(), isNull);
 
         final scaffold = tester.element(find.byType(Scaffold).first);
@@ -30,12 +29,10 @@ void main() {
   testWidgets('320px wide at 1.3 text scale overflows nothing', (tester) async {
     tester.view.physicalSize = const Size(320, 700);
     tester.view.devicePixelRatio = 1.0;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     for (final english in const [false, true]) {
-      final state = await pumpApp(tester, english: english);
+      final state = await pumpApp(tester, english: english, textScale: 1.3);
       expect(tester.takeException(), isNull);
 
       final tabs = english

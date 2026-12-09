@@ -62,29 +62,35 @@ test/                   widget tests (T5)
 
 ## Commands
 
-Termux side (host):
+**Owner instruction (2026-12-09): do not install or download Flutter / the Android SDK in
+Termux.** Everything is checked on GitHub runners. Local commands below are history only.
+
 ```bash
-pkg install proot-distro
-proot-distro install ubuntu
-proot-distro login ubuntu --shared-tmp \
-  --bind /storage/emulated/0/Download/focusflow_ui/FocusFlow-package:/work
+# local (no Flutter installed): only these are meaningful
+git status && git push origin main
+node ~/fflogs/balance.js lib      # crude brace/paren sanity check
 ```
 
-Inside Ubuntu (`/work/focusflow` is the project root):
+On GitHub (`.github/workflows/build-apk.yml`, two jobs):
 ```bash
-export PATH=$HOME/flutter/bin:$PATH
-cd /work/focusflow
+flutter create --platforms=android,web --project-name focusflow /tmp/scaffold
+cp -r /tmp/scaffold/android /tmp/scaffold/web . && rm -f test/widget_test.dart
 flutter pub get
 flutter analyze
 flutter test
-flutter build web --release
-flutter run -d web-server --web-port 8080 --web-hostname 0.0.0.0 > ~/web.log 2>&1 &
-curl -s -o /dev/null -w "%{http_code}" http://localhost:8080
-flutter build apk --release        # needs Android SDK; expected to fail in proot
+flutter build apk --release     # artifact: focusflow-apk
+flutter build web --release     # job "web", artifact: focusflow-web
 ```
 
-Logs go to `~/fflogs/*.log` in Termux and `~/web.log` inside Ubuntu (they share the same
-`/tmp` via `--shared-tmp` only if used; otherwise keep logs in `$HOME`).
+Watch a run from Termux (already authenticated with `gh`):
+```bash
+gh run list --limit 5
+gh run watch <run-id>
+gh run view <run-id> --log-failed
+```
+
+Historical: a proot Ubuntu guest with the arm64 Dart SDK was prepared (see Environment notes) but
+the 733 MB Flutter archive never finished downloading at 20–150 KB/s.
 
 ## Getting the APK (no local Android SDK needed)
 
@@ -145,10 +151,19 @@ Local alternative (needs an Android SDK + Java 17, not available in this proot):
 
 ### 2026-12-09
 - Located project, `git init` + baseline commit `125fcee`, `.gitignore` with `build/`,
-  `.dart_tool/`, `.flutter-plugins*`, `pubspec.lock`.
+  `.dart_tool/`, `.flutter-plugins*`.
 - Read every file in `lib/` and `pubspec.yaml`. Created `TASKS.md` and this file.
-- T1: installing proot-distro / Ubuntu / Flutter (in progress).
+- Prepared a proot Ubuntu guest (arm64) and installed curl/git/unzip/xz there. The Flutter
+  archive download (733 MB) reached 226 MB at 20–150 KB/s, then the owner redirected verification
+  to GitHub Actions; the guest is left in place but unused.
+- Code work: background-correct timer (end timestamp + injectable clock + lifecycle resync),
+  `shared_preferences` persistence behind a `Store` seam, finish feedback (haptic, system sound,
+  snackbar), Review filter on Tasks now means "due for review", RTL/layout fixes, 44 px targets,
+  `onDanger` palette token instead of `Colors.white`, tests and CI workflow.
+- Assets: every font/asset in `pubspec.yaml` exists; PNG and TTF magic bytes verified.
 
-## UNVERIFIED
+## UNVERIFIED (needs the first CI run)
 
-- Everything: the code has never been compiled or run.
+- `flutter analyze` / `flutter test` / `flutter build apk` / `flutter build web` have never run
+  on this machine: no Flutter SDK by owner instruction. The workflow is the only verifier.
+- Visual fidelity and the RTL mirroring of icons are judged from code only (no screen, no browser).
