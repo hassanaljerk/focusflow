@@ -182,7 +182,7 @@ replace every `package:flutter/material.dart` import with `material_ui` and re-r
 - Read every file in `lib/` and `pubspec.yaml`. Created `TASKS.md` and this file.
 - Prepared a proot Ubuntu guest (arm64) and installed curl/git/unzip/xz there. The Flutter
   archive download (733 MB) reached 226 MB at 20–150 KB/s, then the owner redirected verification
-  to GitHub Actions; the guest is left in place but unused.
+  to GitHub Actions; the guest, the partial archive and the helper scripts were deleted afterwards.
 - Code work: background-correct timer (end timestamp + injectable clock + lifecycle resync),
   `shared_preferences` persistence behind a `Store` seam, finish feedback (haptic, system sound,
   snackbar), Review filter on Tasks now means "due for review", RTL/layout fixes, 44 px targets,
