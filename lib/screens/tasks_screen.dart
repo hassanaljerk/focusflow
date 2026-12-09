@@ -40,8 +40,11 @@ class _TasksScreenState extends State<TasksScreen> {
     List<Task> shown;
     if (_filter == 1) {
       shown = app.tasks.where((t) => !t.done).toList();
-    } else if (_filter == 2 || _filter == 3) {
+    } else if (_filter == 2) {
       shown = app.tasks.where((t) => t.done).toList();
+    } else if (_filter == 3) {
+      // «المراجعة»: المهام التي حان وقت مراجعتها اليوم، لا المكتملة.
+      shown = app.tasks.where(app.hasDueReview).toList();
     } else {
       shown = List<Task>.of(app.tasks);
     }
@@ -64,15 +67,15 @@ class _TasksScreenState extends State<TasksScreen> {
             labels: [s.fAll, s.fActive, s.fDone, s.fReview],
             index: _filter,
             onChanged: (i) => setState(() => _filter = i),
-            badges: {3: s.d(app.reviews.length)},
+            badges: {3: s.d(app.dueReviews.length)},
           ),
         ),
         const SizedBox(height: 12),
         Expanded(
           child: shown.isEmpty
-              ? _Empty(text: s.emptyTasks)
+              ? _Empty(text: _filter == 3 ? s.emptyReviewTasks : s.emptyTasks)
               : ReorderableListView.builder(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 8),
                   buildDefaultDragHandles: false,
                   itemCount: shown.length,
                   onReorder: (o, n) {
@@ -84,7 +87,7 @@ class _TasksScreenState extends State<TasksScreen> {
                 ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 14),
           child: Surface(
             radius: 28,
             padding: const EdgeInsetsDirectional.fromSTEB(20, 6, 6, 6),
@@ -111,7 +114,7 @@ class _TasksScreenState extends State<TasksScreen> {
                 ),
                 Pressable(
                   onTap: _submit,
-                  semanticLabel: s.hintTask,
+                  semanticLabel: s.addTask,
                   child: Container(
                     width: 48,
                     height: 48,
@@ -153,6 +156,7 @@ class _TasksScreenState extends State<TasksScreen> {
             Pressable(
               onTap: () => app.toggleDone(t),
               semanticLabel: t.name(s.ar),
+              minTarget: true,
               child: CheckDot(on: t.done),
             ),
             const SizedBox(width: 14),
@@ -170,7 +174,14 @@ class _TasksScreenState extends State<TasksScreen> {
                     children: [
                       PhosphorIcon(PhosphorIconsRegular.clock, size: 15, color: p.muted),
                       const SizedBox(width: 5),
-                      Text(s.min(t.minutes), style: uiText(p.muted, 13)),
+                      Flexible(
+                        child: Text(
+                          s.min(t.minutes),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: uiText(p.muted, 13),
+                        ),
+                      ),
                       const SizedBox(width: 10),
                       Tag(s.focusTag, p.brand),
                     ],
@@ -182,7 +193,7 @@ class _TasksScreenState extends State<TasksScreen> {
               ReorderableDragStartListener(
                 index: i,
                 child: Padding(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(12),
                   child: PhosphorIcon(PhosphorIconsRegular.dotsSixVertical, size: 22, color: p.muted),
                 ),
               ),

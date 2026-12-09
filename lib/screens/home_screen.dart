@@ -14,7 +14,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 14, 24, 24),
       child: Column(
         children: const [
           _HomeHeader(),
@@ -119,50 +119,62 @@ class _FocusDialState extends State<FocusDial> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final timer = app.timer;
-    return ListenableBuilder(
-      listenable: timer,
-      builder: (context, _) {
-        _sync(timer.running);
-        final p = context.pal;
-        final s = S.of(context);
-        return Semantics(
-          label: '${timer.isReview ? s.reviewTime : s.focusTime} ${s.d(timer.clock)}',
-          child: SizedBox(
-            width: 296,
-            height: 296,
-            child: AnimatedBuilder(
-              animation: _breath,
-              builder: (context, _) => CustomPaint(
-                painter: DialPainter(
-                  progress: timer.progress,
-                  active: p.brand,
-                  track: tint(p.muted, .32),
-                  face: p.surface,
-                  rim: p.line,
-                  glow: Curves.easeInOut.transform(_breath.value),
-                ),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          s.d(timer.clock),
-                          style: displayText(p.ink, 66, weight: 600, height: 1.0),
-                        ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dial = constraints.maxWidth < 296 ? constraints.maxWidth : 296.0;
+        return ListenableBuilder(
+          listenable: timer,
+          builder: (context, _) {
+            _sync(timer.running);
+            final p = context.pal;
+            final s = S.of(context);
+            return Semantics(
+              label: '${timer.isReview ? s.reviewTime : s.focusTime} ${s.d(timer.clock)}',
+              child: SizedBox(
+                width: dial,
+                height: dial,
+                child: AnimatedBuilder(
+                  animation: _breath,
+                  builder: (context, _) => CustomPaint(
+                    painter: DialPainter(
+                      progress: timer.progress,
+                      active: p.brand,
+                      track: tint(p.muted, .32),
+                      face: p.surface,
+                      rim: p.line,
+                      glow: Curves.easeInOut.transform(_breath.value),
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: dial * .74,
+                            child: Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  s.d(timer.clock),
+                                  maxLines: 1,
+                                  style: displayText(p.ink, 66, weight: 600, height: 1.0),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            timer.isReview ? s.reviewTime : s.focusTime,
+                            style: uiText(p.muted, 16),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        timer.isReview ? s.reviewTime : s.focusTime,
-                        style: uiText(p.muted, 16),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         );
       },
     );
@@ -321,13 +333,13 @@ class _TaskSheet extends StatelessWidget {
     final p = context.pal;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+              padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 12),
               child: Text(s.selectTask, style: displayText(p.ink, 22)),
             ),
             Flexible(

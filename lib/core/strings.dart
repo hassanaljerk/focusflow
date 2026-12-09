@@ -71,6 +71,8 @@ class S {
   String get reset => t('إعادة', 'Reset');
   String get selectTask => t('اختر المهمة', 'Choose a task');
   String get reviewPrefix => t('مراجعة', 'Review');
+  String get timerDone => t('انتهى الوقت. أحسنت!', 'Time is up. Well done!');
+  String get sessionDone => t('أُنجزت الجلسة', 'Session finished');
 
   // ───────── المهام ─────────
   String get tasksTitle => t('المهام', 'Tasks');
@@ -79,10 +81,13 @@ class S {
   String get fDone => t('المكتملة', 'Done');
   String get fReview => t('المراجعة', 'Review');
   String get hintTask => t('أضف مهمة جديدة', 'Add a new task');
+  String get addTask => t('إضافة', 'Add');
   String get focusTag => t('تركيز', 'Focus');
   String get emptyTasks =>
       t('لا توجد مهام هنا بعد. اكتب أول مهمة في الحقل أدناه.',
           'No tasks here yet. Type your first task below.');
+  String get emptyReviewTasks =>
+      t('لا مهام مستحقة للمراجعة الآن.', 'No tasks due for review right now.');
 
   // ───────── المراجعة ─────────
   String get reviewTitle => t('المراجعة', 'Review');
@@ -93,6 +98,7 @@ class S {
   String get upcoming => t('القادمة', 'Upcoming');
   String get rAll => t('الكل', 'All');
   String get startReview => t('ابدأ المراجعة', 'Start review');
+  String get notDueYet => t('لم يحن موعدها بعد', 'Not due yet');
   String get viewLabel => t('عرض', 'View');
   String get scheduleTitle => t('جدول المراجعة', 'Review schedule');
   String get scheduleSub => t('مبني على منحنى النسيان لإبنغهاوس',

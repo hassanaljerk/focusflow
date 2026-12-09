@@ -1,0 +1,284 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:focusflow/core/app_state.dart';
+import 'package:focusflow/core/widgets.dart';
+import 'package:focusflow/main.dart';
+
+/// حالة معزولة: تخزين في الذاكرة وساعة قابلة للتحكم، بلا قنوات نظام.
+Future<AppState> pumpApp(
+  WidgetTester tester, {
+  bool? english,
+  bool? dark,
+  DateTime Function()? clock,
+  Map<String, String>? seed,
+}) async {
+  final state = AppState(store: MemoryStore(seed), clock: clock);
+  if (english != null) {
+    state.locale = english ? const Locale('en') : const Locale('ar');
+  }
+  if (dark != null) state.dark = dark;
+  await tester.pumpWidget(FocusFlowApp(state: state));
+  await tester.pumpAndSettle();
+  return state;
+}
+
+/// التنقل السفلي آخر ما يُبنى في الشجرة، لذا `.last` يشير إليه دائماً.
+Future<void> goTab(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
+/// يوقف المؤقّت ويهدم الشجرة كي لا تبقى مؤقّتات أو حركات معلّقة.
+Future<void> teardown(WidgetTester tester, AppState state) async {
+  state.timer.pause();
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
+void main() {
+  group('timer', () {
+    testWidgets('start counts down from the stored end time', (tester) async {
+      var now = DateTime(2026, 1, 1, 9);
+      final state = await pumpApp(tester, english: true, clock: () => now);
+
+      expect(state.timer.total, 30 * 60);
+      expect(find.text('30:00'), findsOneWidget);
+
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      expect(state.timer.running, isTrue);
+
+      now = now.add(const Duration(seconds: 5));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('29:55'), findsOneWidget);
+      expect(state.timer.running, isTrue);
+
+      await teardown(tester, state);
+    });
+
+    testWidgets('pause freezes the remaining time', (tester) async {
+      var now = DateTime(2026, 1, 1, 9);
+      final state = await pumpApp(tester, english: true, clock: () => now);
+
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      now = now.add(const Duration(seconds: 5));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('29:55'), findsOneWidget);
+
+      await tester.tap(find.text('Pause'));
+      await tester.pump();
+      expect(state.timer.running, isFalse);
+
+      now = now.add(const Duration(minutes: 10));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('29:55'), findsOneWidget);
+      expect(find.text('Resume'), findsOneWidget);
+
+      await teardown(tester, state);
+    });
+
+    testWidgets('reset returns to the full duration', (tester) async {
+      var now = DateTime(2026, 1, 1, 9);
+      final state = await pumpApp(tester, english: true, clock: () => now);
+
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      now = now.add(const Duration(minutes: 3));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('27:00'), findsOneWidget);
+
+      await tester.tap(find.text('Reset'));
+      await tester.pump();
+      expect(state.timer.left, 30 * 60);
+      expect(find.text('30:00'), findsOneWidget);
+      expect(find.text('Start'), findsOneWidget);
+
+      await teardown(tester, state);
+    });
+
+    testWidgets('finishing reaches 00:00 and notifies', (tester) async {
+      var now = DateTime(2026, 1, 1, 9);
+      final state = await pumpApp(tester, english: true, clock: () => now);
+      var finished = 0;
+      final original = state.timer.onFinish;
+      state.timer.onFinish = () {
+        finished++;
+        original?.call();
+      };
+
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      now = now.add(const Duration(minutes: 30));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(state.timer.left, 0);
+      expect(state.timer.running, isFalse);
+      expect(state.timer.isDone, isTrue);
+      expect(finished, 1);
+      expect(find.text('00:00'), findsOneWidget);
+      expect(find.text('Time is up. Well done!'), findsOneWidget);
+      expect(find.text('New session'), findsOneWidget);
+
+      // «جلسة جديدة» تعيد المؤقّت كاملاً وتبدأ من جديد.
+      await tester.tap(find.text('New session'));
+      await tester.pump();
+      expect(state.timer.running, isTrue);
+      expect(state.timer.left, 30 * 60);
+
+      await teardown(tester, state);
+    });
+
+    testWidgets('background gap is corrected by the end timestamp', (tester) async {
+      var now = DateTime(2026, 1, 1, 9);
+      final state = await pumpApp(tester, english: true, clock: () => now);
+
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+
+      // التطبيق «متجمد» في الخلفية: لا نبضات، ثم يعود بعد 12 دقيقة.
+      now = now.add(const Duration(minutes: 12));
+      state.timer.sync();
+      await tester.pump();
+      expect(find.text('18:00'), findsOneWidget);
+
+      await teardown(tester, state);
+    });
+  });
+
+  group('tasks', () {
+    testWidgets('add, toggle and filters', (tester) async {
+      final handle = tester.ensureSemantics();
+      final state = await pumpApp(tester, english: true);
+      await goTab(tester, 'Tasks');
+
+      await tester.enterText(find.byType(TextField), 'Write report');
+      await tester.tap(find.bySemanticsLabel('Add'));
+      await tester.pumpAndSettle();
+
+      expect(state.tasks.length, 5);
+      expect(state.tasks.last.en, 'Write report');
+      expect(find.text('Write report'), findsOneWidget);
+
+      // إضافة النص نفسه مرة ثانية عبر Enter.
+      await tester.enterText(find.byType(TextField), 'Second task');
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+      expect(state.tasks.length, 6);
+
+      // إتمام مهمة عبر نقطة الاختيار.
+      await tester.tap(find.byType(CheckDot).first);
+      await tester.pumpAndSettle();
+      expect(state.tasks.first.done, isTrue);
+
+      // «المكتملة» تعرض المكتمل فقط.
+      await tester.tap(find.descendant(of: find.byType(Segmented), matching: find.text('Done')));
+      await tester.pumpAndSettle();
+      expect(find.text('Read a Book'), findsOneWidget);
+      expect(find.text('Work on Project'), findsNothing);
+
+      // «النشطة» تستثني المكتمل.
+      await tester.tap(find.descendant(of: find.byType(Segmented), matching: find.text('Active')));
+      await tester.pumpAndSettle();
+      expect(find.text('Read a Book'), findsNothing);
+      expect(find.text('Work on Project'), findsOneWidget);
+
+      // «الكل» يعرض الجميع.
+      await tester.tap(find.descendant(of: find.byType(Segmented), matching: find.text('All')));
+      await tester.pumpAndSettle();
+      expect(find.text('Read a Book'), findsOneWidget);
+      expect(find.text('Work on Project'), findsOneWidget);
+
+      handle.dispose();
+    });
+
+    testWidgets('review filter shows tasks due for review, not completed ones', (tester) async {
+      final state = await pumpApp(tester, english: true);
+      await goTab(tester, 'Tasks');
+
+      await tester.tap(find.descendant(of: find.byType(Segmented), matching: find.text('Review')));
+      await tester.pumpAndSettle();
+
+      final due = state.tasks.where(state.hasDueReview).toList();
+      expect(due.length, 2);
+      expect(find.text('Read a Book'), findsOneWidget);
+      expect(find.text('Study for Exam'), findsOneWidget);
+      expect(find.text('Exercise'), findsNothing);
+    });
+
+    testWidgets('reorder moves a task and keeps it in the list', (tester) async {
+      final state = await pumpApp(tester, english: true);
+      await goTab(tester, 'Tasks');
+
+      final before = state.tasks.map((t) => t.en).toList();
+      state.reorder(0, 3);
+      await tester.pumpAndSettle();
+
+      final after = state.tasks.map((t) => t.en).toList();
+      expect(after, isNot(before));
+      expect(after.first, before[1]);
+      expect(after[2], before[0]);
+      expect(find.text('Read a Book'), findsOneWidget);
+    });
+  });
+
+  testWidgets('start review jumps home and runs the review duration', (tester) async {
+    final state = await pumpApp(tester, english: true);
+    await goTab(tester, 'Review');
+
+    final firstDue = state.dueReviews.first;
+    await tester.tap(find.text('Start review').first);
+    await tester.pump();
+
+    expect(state.tab, 0);
+    expect(state.timer.running, isTrue);
+    expect(state.timer.total, firstDue.minutes * 60);
+    expect(state.timer.isReview, isTrue);
+    expect(find.text('07:00'), findsOneWidget);
+    expect(find.text('Review: Read a Book'), findsOneWidget);
+
+    await teardown(tester, state);
+  });
+
+  testWidgets('theme and language toggles keep the current tab and tasks', (tester) async {
+    final handle = tester.ensureSemantics();
+    final state = await pumpApp(tester, english: true);
+    await goTab(tester, 'Tasks');
+    final count = state.tasks.length;
+
+    await tester.tap(find.bySemanticsLabel('Toggle dark mode'));
+    await tester.pumpAndSettle();
+    expect(state.dark, isTrue);
+    expect(Theme.of(tester.element(find.byType(Scaffold).first)).brightness, Brightness.dark);
+
+    await tester.tap(find.bySemanticsLabel('العربية'));
+    await tester.pumpAndSettle();
+    expect(state.isArabic, isTrue);
+    expect(state.tab, 1);
+    expect(state.tasks.length, count);
+    expect(Directionality.of(tester.element(find.byType(Scaffold).first)), TextDirection.rtl);
+
+    await tester.tap(find.bySemanticsLabel('English'));
+    await tester.pumpAndSettle();
+    expect(state.isArabic, isFalse);
+    expect(state.tab, 1);
+
+    handle.dispose();
+  });
+
+  testWidgets('persisted tasks, theme and language are restored', (tester) async {
+    final seed = {
+      'ff.dark': '1',
+      'ff.lang': 'en',
+      'ff.tasks': '[{"ar":"مهمة محفوظة","en":"Saved task","minutes":15,"done":false}]',
+    };
+    final state = await pumpApp(tester, seed: seed);
+
+    expect(state.dark, isTrue);
+    expect(state.isArabic, isFalse);
+    expect(state.tasks.length, 1);
+    expect(state.tasks.first.en, 'Saved task');
+    expect(state.current!.en, 'Saved task');
+    expect(find.text('15:00'), findsOneWidget);
+  });
+}

@@ -12,25 +12,61 @@ import 'screens/home_screen.dart';
 import 'screens/review_screen.dart';
 import 'screens/tasks_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const FocusFlowApp());
+  final store = await PrefsStore.open();
+  runApp(FocusFlowApp(state: AppState(store: store)));
 }
 
 class FocusFlowApp extends StatefulWidget {
-  const FocusFlowApp({super.key});
+  const FocusFlowApp({super.key, this.state});
+
+  /// يُمرَّر في الاختبارات بحالة معزولة (تخزين في الذاكرة وساعة قابلة للتحكم).
+  final AppState? state;
 
   @override
   State<FocusFlowApp> createState() => _FocusFlowAppState();
 }
 
-class _FocusFlowAppState extends State<FocusFlowApp> {
-  final AppState _state = AppState();
+class _FocusFlowAppState extends State<FocusFlowApp> with WidgetsBindingObserver {
+  final GlobalKey<ScaffoldMessengerState> _messenger = GlobalKey<ScaffoldMessengerState>();
+  late final AppState _state = widget.state ?? AppState();
+  late final bool _ownsState = widget.state == null;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _state.timer.onFinish = _onTimerFinished;
+  }
 
   @override
   void dispose() {
-    _state.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _state.timer.onFinish = null;
+    if (_ownsState) _state.dispose();
     super.dispose();
+  }
+
+  /// المؤقّت يعتمد على لحظة انتهاء مخزّنة، فمجرد إعادة الحساب عند العودة
+  /// من الخلفية يكفي لتصحيح الوقت.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _state.timer.sync();
+  }
+
+  void _onTimerFinished() {
+    HapticFeedback.vibrate();
+    SystemSound.play(SystemSoundType.alert);
+    final ctx = _messenger.currentContext;
+    if (ctx == null) return;
+    _messenger.currentState?.showSnackBar(
+      SnackBar(
+        content: Text(S.of(ctx).timerDone),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 4),
+      ),
+    );
   }
 
   @override
@@ -44,6 +80,7 @@ class _FocusFlowAppState extends State<FocusFlowApp> {
           return MaterialApp(
             title: 'FocusFlow',
             debugShowCheckedModeBanner: false,
+            scaffoldMessengerKey: _messenger,
             locale: _state.locale,
             supportedLocales: const [Locale('ar'), Locale('en')],
             localizationsDelegates: const [
@@ -116,6 +153,7 @@ class _NavBar extends StatelessWidget {
     final s = S.of(context);
     final p = context.pal;
 
+    final due = app.dueReviews.length;
     final items = <(IconData, IconData, String, int)>[
       (PhosphorIconsRegular.house, PhosphorIconsFill.house, s.navHome, 0),
       (PhosphorIconsRegular.checkSquare, PhosphorIconsFill.checkSquare, s.navTasks, 0),
@@ -123,7 +161,7 @@ class _NavBar extends StatelessWidget {
         PhosphorIconsRegular.arrowsClockwise,
         PhosphorIconsBold.arrowsClockwise,
         s.navReview,
-        app.reviews.where((r) => r.due).length + 1
+        due
       ),
       (PhosphorIconsRegular.chartBar, PhosphorIconsFill.chartBar, s.navHistory, 0),
     ];
@@ -136,7 +174,7 @@ class _NavBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+          padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 6),
           child: Row(
             children: [
               for (var i = 0; i < items.length; i++)
@@ -186,7 +224,12 @@ class _NavBar extends StatelessWidget {
                               weight: app.tab == i ? FontWeight.w700 : FontWeight.w500,
                               height: 1.2,
                             ),
-                            child: Text(items[i].$3),
+                            child: Text(
+                              items[i].$3,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         ],
                       ),

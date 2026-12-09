@@ -18,6 +18,7 @@ class Palette extends ThemeExtension<Palette> {
     required this.brand,
     required this.brandSoft,
     required this.onBrand,
+    required this.onDanger,
     required this.danger,
     required this.warn,
     required this.ok,
@@ -32,6 +33,7 @@ class Palette extends ThemeExtension<Palette> {
   final Color brand;
   final Color brandSoft;
   final Color onBrand;
+  final Color onDanger;
   final Color danger;
   final Color warn;
   final Color ok;
@@ -47,6 +49,7 @@ class Palette extends ThemeExtension<Palette> {
     brand: Color(0xFF5B3FD9),
     brandSoft: Color(0xFFECE7FB),
     onBrand: Color(0xFFFFFFFF),
+    onDanger: Color(0xFFFFFFFF),
     danger: Color(0xFFD33A40),
     warn: Color(0xFFB86E08),
     ok: Color(0xFF2B9156),
@@ -63,6 +66,7 @@ class Palette extends ThemeExtension<Palette> {
     brand: Color(0xFF8B72FF),
     brandSoft: Color(0xFF241F46),
     onBrand: Color(0xFF0B0A14),
+    onDanger: Color(0xFF0B0A14),
     danger: Color(0xFFFF6B70),
     warn: Color(0xFFF2A93B),
     ok: Color(0xFF47C77D),
@@ -85,6 +89,7 @@ class Palette extends ThemeExtension<Palette> {
       brand: l(brand, other.brand),
       brandSoft: l(brandSoft, other.brandSoft),
       onBrand: l(onBrand, other.onBrand),
+      onDanger: l(onDanger, other.onDanger),
       danger: l(danger, other.danger),
       warn: l(warn, other.warn),
       ok: l(ok, other.ok),

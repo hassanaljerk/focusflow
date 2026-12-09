@@ -1,0 +1,154 @@
+# AGENTS.md — FocusFlow working notes
+
+This file is for an agent picking the project up cold. `CLAUDE.md` is an identical copy.
+
+## Project path
+
+```
+/storage/emulated/0/Download/focusflow_ui/FocusFlow-package/focusflow
+```
+(Inside proot Ubuntu it is bind-mounted, see "Environment".)
+
+Chosen because it is the newest of four copies found under `~/storage/downloads/focusflow_ui`
+(pubspec mtime 2026-12-09 12:13; the others are 2026-12-08 23:26 and contain duplicate
+`main(1).dart` / `README(1).md` files).
+
+## Folder structure
+
+```
+pubspec.yaml            name: focusflow, sdk >=3.2.0 <4.0.0, deps: flutter_localizations, phosphor_flutter
+lib/main.dart           FocusFlowApp (MaterialApp, themes, locale) + Shell (4 pages + bottom nav)
+lib/core/palette.dart   Palette ThemeExtension (light/dark), uiText/displayText, buildTheme
+lib/core/strings.dart   S: every user-facing string in ar + en, Arabic-Indic digits, plurals
+lib/core/app_state.dart Task, ReviewItem, FocusTimer (ChangeNotifier), AppState (ChangeNotifier), AppScope
+lib/core/widgets.dart   Pressable, Asset3D, Surface, Tag, CountBadge, IconBtn, ScreenTitle,
+                        PillButton, Segmented, CheckDot, ProgressRing, motion(), isRtl()
+lib/screens/home_screen.dart     header (theme + language), FocusDial (60 ticks), task pill, controls
+lib/screens/tasks_screen.dart    filters Segmented, reorderable list, add field
+lib/screens/review_screen.dart   banner, due/upcoming/all tabs, review cards, schedule, smart timer
+lib/screens/history_screen.dart  week/month/year, stats, bar chart, progress ring + checklist
+assets/fonts/           IBM Plex Sans Arabic (300..700) + ReemKufi-Variable + OFL licenses
+assets/images/          Fluent 3D emoji PNGs (some *_dark variants) + LICENSE files
+design/reference.png    OWNER-ONLY reference image. Never read, analyze, move, rename, delete,
+                        never add to pubspec assets, never load in the app.
+test/                   widget tests (T5)
+```
+
+## Design spec (authoritative — do not look at design/reference.png)
+
+- Arabic-first, RTL; English second. Light: lilac paper `#F6F3FB`, white surfaces, brand `#5B3FD9`.
+  Dark: midnight `#0B0A14`, surfaces `#13111F`, brand `#8B72FF`.
+- Thin 1px borders instead of shadows; one brand colour; rounded cards ~18–20px; pill buttons.
+- Home: round dial with 60 tick marks that turn off as time passes, big timer digits in the
+  centre, task pill below, then Start / Pause / Reset. Top bar: sun-moon theme toggle on one
+  side, language toggle on the other.
+- Fonts: IBM Plex Sans Arabic for UI (family `Plex`), Reem Kufi for headings + timer digits
+  (family `Kufi`). Arabic-Indic digits in Arabic.
+- Bottom nav: 4 tabs — Home, Tasks, Review (count badge), History.
+
+## Rules
+
+- Never use `letterSpacing` on Arabic text (breaks letter joining).
+- Add packages only when truly needed (`shared_preferences` ok; vibration/notifications ok for T6).
+- Every new user-facing string goes in `lib/core/strings.dart` in both Arabic and English.
+- Do not delete assets or license files (`LICENSE-*.txt`, `OFL-*.txt`).
+- Keep the structure: `lib/core` (palette, strings, app_state, widgets) and `lib/screens`.
+- RTL: use `EdgeInsetsDirectional`, `AlignmentDirectional`, `PositionedDirectional`,
+  `BorderRadiusDirectional`; no left/right for layout. Mirror only directional icons
+  (back arrow, caret, send); never clock/check/play/brain/calendar. Numbers/times/percentages
+  keep LTR order inside RTL. Ring/bar animations must progress sensibly in RTL.
+- Touch targets >= 44x44, Semantics labels on icon-only buttons, colours only from `Palette`.
+- Animations must respect `MediaQuery.disableAnimations` (use `motion(context, ms)`).
+
+## Commands
+
+Termux side (host):
+```bash
+pkg install proot-distro
+proot-distro install ubuntu
+proot-distro login ubuntu --shared-tmp \
+  --bind /storage/emulated/0/Download/focusflow_ui/FocusFlow-package:/work
+```
+
+Inside Ubuntu (`/work/focusflow` is the project root):
+```bash
+export PATH=$HOME/flutter/bin:$PATH
+cd /work/focusflow
+flutter pub get
+flutter analyze
+flutter test
+flutter build web --release
+flutter run -d web-server --web-port 8080 --web-hostname 0.0.0.0 > ~/web.log 2>&1 &
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8080
+flutter build apk --release        # needs Android SDK; expected to fail in proot
+```
+
+Logs go to `~/fflogs/*.log` in Termux and `~/web.log` inside Ubuntu (they share the same
+`/tmp` via `--shared-tmp` only if used; otherwise keep logs in `$HOME`).
+
+## Getting the APK (no local Android SDK needed)
+
+`.github/workflows/build-apk.yml` builds `app-release.apk` on every push and on demand.
+
+1. Create an empty repository on GitHub (no README, no .gitignore).
+2. From the project folder:
+   ```bash
+   git remote add origin https://github.com/<user>/<repo>.git
+   git branch -M main
+   git push -u origin main
+   ```
+   (Termux: `gh auth login` or a personal access token as the password.)
+3. Open the repo → **Actions** → *Build APK* → the run for your push.
+4. When it is green, open the run → **Artifacts** → download `focusflow-apk`
+   (a zip containing `app-release.apk`). Sideload it on the phone.
+5. To rebuild without pushing: **Actions → Build APK → Run workflow**.
+
+The workflow runs `flutter create --platforms=android,web .` first, because the repo has no
+`android/` folder yet; that only generates the missing platform scaffolding.
+
+Local alternative (needs an Android SDK + Java 17, not available in this proot):
+`flutter build apk --release`.
+
+## Environment notes
+
+- Host: Termux on Android 14, aarch64, 7.4 GB RAM (~2.7 GB available). No system `flutter`/`dart`.
+- `which` is not installed in Termux — use `command -v`.
+- `/tmp` is NOT writable in Termux (`drwxrwx--x shell shell`); use `$TMPDIR` or `~/fflogs`.
+- Network: Termux/Ubuntu mirrors deliver ~7–100 KB/s; `storage.googleapis.com` reached
+  ~480 KB/s when it was the only transfer. Download big files one at a time, resume with
+  `curl -C -`, and reconnect every ~90 s (`~/dl.sh` does exactly that).
+- `git` refuses the project folder ("dubious ownership") because it is on shared storage;
+  `git config --global --add safe.directory <project>` fixes it.
+- **proot**: `pkg install proot-distro` wants 661 MB (python/pip/tk/llvm) at ~7 KB/s, so only
+  `proot` was installed and the rootfs extracted by hand:
+  ```bash
+  curl -L -o ubuntu-base.tar.gz \
+    https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.3-base-arm64.tar.gz
+  mkdir -p ~/ubuntu && tar -xzf ubuntu-base.tar.gz -C ~/ubuntu --hard-dereference
+  printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > ~/ubuntu/etc/resolv.conf
+  ```
+  `--hard-dereference` is required (Android app storage forbids hardlinks); two hardlinks
+  (`usr/bin/perl5.38.2`, `usr/bin/uncompress`) still fail — harmless.
+- **proot exec fails without this**: Termux exports `LD_PRELOAD=libtermux-exec-ld-preload.so`,
+  which does not exist inside the guest, so every `execve` returns ENOENT. `~/ubuntu.sh`
+  unsets `LD_PRELOAD`/`LD_LIBRARY_PATH` before `exec proot`.
+- Guest must run as fake root (`proot -0`) or `dpkg` refuses: "requested operation requires
+  superuser privilege". `--link2symlink` is also passed.
+- apt is restricted to `Components: main` (universe index is 15 MB at 7 KB/s); that still
+  covers `curl git unzip xz-utils ca-certificates`. `openjdk-17-jdk` lives in universe, so
+  local APK builds are not attempted.
+- The project sits on FUSE shared storage (`/storage/emulated/0`): no symlinks, no exec bits,
+  slow I/O. Flutter SDK itself is installed inside the Ubuntu rootfs (ext4).
+- Storage already accessible (`~/storage/downloads` works), no `termux-setup-storage` needed.
+
+## Progress log
+
+### 2026-12-09
+- Located project, `git init` + baseline commit `125fcee`, `.gitignore` with `build/`,
+  `.dart_tool/`, `.flutter-plugins*`, `pubspec.lock`.
+- Read every file in `lib/` and `pubspec.yaml`. Created `TASKS.md` and this file.
+- T1: installing proot-distro / Ubuntu / Flutter (in progress).
+
+## UNVERIFIED
+
+- Everything: the code has never been compiled or run.

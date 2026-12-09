@@ -29,7 +29,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     }).toList();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 24),
       children: [
         ScreenTitle(
           s.reviewTitle,
@@ -109,9 +109,10 @@ class _ReviewCard extends StatelessWidget {
     final p = context.pal;
 
     final Color tagColor = !item.due ? p.brand : (item.urgent ? p.danger : p.warn);
+    final sep = s.t('، ', ', ');
     final String sub = item.due
-        ? '${s.reviewNo(item.n)}، ${s.agoDays(item.days)}'
-        : '${s.reviewNo(item.n)}، ${s.inDays(item.days)}';
+        ? '${s.reviewNo(item.n)}$sep${s.agoDays(item.days)}'
+        : '${s.reviewNo(item.n)}$sep${s.inDays(item.days)}';
 
     return Surface(
       radius: 20,
@@ -124,15 +125,32 @@ class _ReviewCard extends StatelessWidget {
               children: [
                 Tag(item.due ? s.dueToday : s.upcoming, tagColor),
                 const SizedBox(height: 10),
-                Text(item.name(s.ar), style: displayText(p.ink, 19)),
+                Text(
+                  item.name(s.ar),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: displayText(p.ink, 19),
+                ),
                 const SizedBox(height: 3),
-                Text(sub, style: uiText(p.muted, 13.5)),
+                Text(
+                  sub,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: uiText(p.muted, 13.5),
+                ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
                     PhosphorIcon(PhosphorIconsRegular.clock, size: 17, color: p.muted),
                     const SizedBox(width: 6),
-                    Text(s.estimate(item.minutes, item.pct), style: uiText(p.muted, 13.5)),
+                    Flexible(
+                      child: Text(
+                        s.estimate(item.minutes, item.pct),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: uiText(p.muted, 13.5),
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -149,13 +167,49 @@ class _ReviewCard extends StatelessWidget {
                 )
               : PillButton(
                   label: s.viewLabel,
-                  icon: PhosphorIconsRegular.caretRight,
+                  icon: isRtl(context)
+                      ? PhosphorIconsRegular.caretLeft
+                      : PhosphorIconsRegular.caretRight,
                   height: 44,
                   compact: true,
                   filled: false,
-                  onTap: () {},
+                  onTap: () => _showUpcoming(context, item),
                 ),
         ],
+      ),
+    );
+  }
+
+  /// «عرض» لمراجعة قادمة: تفاصيل موجزة بدل زر لا يفعل شيئاً.
+  void _showUpcoming(BuildContext context, ReviewItem item) {
+    final s = S.of(context);
+    final p = context.pal;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(item.name(s.ar), style: displayText(p.ink, 22)),
+              const SizedBox(height: 8),
+              Text(
+                '${s.reviewNo(item.n)}${s.t('، ', ', ')}${s.inDays(item.days)}',
+                style: uiText(p.muted, 14),
+              ),
+              const SizedBox(height: 6),
+              Text(s.estimate(item.minutes, item.pct), style: uiText(p.muted, 14)),
+              const SizedBox(height: 14),
+              Text(s.notDueYet, style: uiText(p.ink, 14, weight: FontWeight.w600)),
+            ],
+          ),
+        ),
       ),
     );
   }

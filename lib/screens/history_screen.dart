@@ -71,7 +71,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     ][_range];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 24),
       children: [
         ScreenTitle(s.historyTitle, trailing: const Asset3D('calendar', 40)),
         Segmented(
@@ -97,7 +97,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ),
         const SizedBox(height: 14),
         Surface(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+          padding: const EdgeInsetsDirectional.fromSTEB(18, 18, 18, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -209,20 +209,36 @@ class _BarChart extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             for (var i = 0; i < n; i++)
-              Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Container(
-                    width: barW,
-                    height: 108 * values[i] * t,
-                    decoration: BoxDecoration(
-                      color: i == peak ? p.brand : tint(p.brand, .38),
-                      borderRadius: BorderRadius.circular(7),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: FractionallySizedBox(
+                          heightFactor: (values[i] * t).clamp(0.0, 1.0),
+                          child: Container(
+                            width: barW,
+                            decoration: BoxDecoration(
+                              color: i == peak ? p.brand : tint(p.brand, .38),
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(labels[i], style: uiText(p.muted, n > 8 ? 11 : 12, height: 1.2)),
-                ],
+                    const SizedBox(height: 8),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        labels[i],
+                        maxLines: 1,
+                        style: uiText(p.muted, n > 8 ? 11 : 12, height: 1.2),
+                      ),
+                    ),
+                  ],
+                ),
               ),
           ],
         ),
@@ -248,6 +264,8 @@ class _ReviewChecklist extends StatelessWidget {
                 Expanded(
                   child: Text(
                     s.reviewNo(i),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: uiText(i <= 2 ? p.ink : p.muted, 14, weight: FontWeight.w500),
                   ),
                 ),

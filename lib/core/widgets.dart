@@ -19,12 +19,16 @@ class Pressable extends StatefulWidget {
     this.onTap,
     this.scale = 0.97,
     this.semanticLabel,
+    this.minTarget = false,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final double scale;
   final String? semanticLabel;
+
+  /// يفرض مساحة لمس 44×44 على الأقل حول عناصر صغيرة (نقاط الاختيار مثلاً).
+  final bool minTarget;
 
   @override
   State<Pressable> createState() => _PressableState();
@@ -35,6 +39,13 @@ class _PressableState extends State<Pressable> {
 
   @override
   Widget build(BuildContext context) {
+    Widget content = widget.child;
+    if (widget.minTarget) {
+      content = ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        child: Center(widthFactor: 1, heightFactor: 1, child: content),
+      );
+    }
     return Semantics(
       button: true,
       label: widget.semanticLabel,
@@ -48,7 +59,7 @@ class _PressableState extends State<Pressable> {
           scale: _down ? widget.scale : 1,
           duration: motion(context, 110),
           curve: Curves.easeOut,
-          child: widget.child,
+          child: content,
         ),
       ),
     );
@@ -155,9 +166,9 @@ class CountBadge extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: kUi,
-          color: Colors.white,
+          color: p.onDanger,
           fontSize: 10,
           fontWeight: FontWeight.w700,
           height: 1.2,
@@ -213,7 +224,7 @@ class ScreenTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 14),
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 24, 14),
       child: Row(
         children: [
           Expanded(child: Text(title, style: displayText(p.ink, 32))),
@@ -338,26 +349,32 @@ class Segmented extends StatelessWidget {
                       scale: .96,
                       onTap: () => onChanged(i),
                       child: Center(
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            AnimatedDefaultTextStyle(
-                              duration: motion(context, 200),
-                              style: uiText(
-                                i == index ? p.onBrand : p.ink,
-                                14,
-                                weight: FontWeight.w600,
-                                height: 1.2,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: AnimatedDefaultTextStyle(
+                                  duration: motion(context, 200),
+                                  style: uiText(
+                                    i == index ? p.onBrand : p.ink,
+                                    14,
+                                    weight: FontWeight.w600,
+                                    height: 1.2,
+                                  ),
+                                  child: Text(labels[i], maxLines: 1),
+                                ),
                               ),
-                              child: Text(labels[i]),
-                            ),
-                            if (badges.containsKey(i))
-                              PositionedDirectional(
-                                top: -10,
-                                end: -16,
-                                child: CountBadge(badges[i]!),
-                              ),
-                          ],
+                              if (badges.containsKey(i))
+                                PositionedDirectional(
+                                  top: -10,
+                                  end: -16,
+                                  child: CountBadge(badges[i]!),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
