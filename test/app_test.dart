@@ -10,9 +10,13 @@ Future<AppState> pumpApp(
   bool? english,
   bool? dark,
   double? textScale,
+  Size size = const Size(800, 1200),
   DateTime Function()? clock,
   Map<String, String>? seed,
 }) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
   final state = AppState(store: MemoryStore(seed), clock: clock);
   if (english != null) {
     state.locale = english ? const Locale('en') : const Locale('ar');

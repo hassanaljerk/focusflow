@@ -281,9 +281,19 @@ class PillButton extends StatelessWidget {
             children: [
               Icon(icon, size: compact ? 18 : 22, color: fg),
               SizedBox(width: compact ? 6 : 8),
-              Text(
-                label,
-                style: uiText(fg, compact ? 14 : 17, weight: FontWeight.w600, height: 1.2),
+              // النص يتقلّص بدل أن يفيض: «إيقاف مؤقت» و«ابدأ المراجعة»
+              // أطول من نظيراتها الإنجليزية، خصوصاً عند تكبير الخط.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: uiText(fg, compact ? 14 : 17,
+                        weight: FontWeight.w600, height: 1.2),
+                  ),
+                ),
               ),
             ],
           ),

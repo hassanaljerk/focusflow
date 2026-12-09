@@ -26,12 +26,13 @@ void main() {
   }
 
   testWidgets('320px wide at 1.3 text scale overflows nothing', (tester) async {
-    tester.view.physicalSize = const Size(320, 700);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
     for (final english in const [false, true]) {
-      final state = await pumpApp(tester, english: english, textScale: 1.3);
+      final state = await pumpApp(
+        tester,
+        english: english,
+        textScale: 1.3,
+        size: const Size(320, 700),
+      );
       expect(tester.takeException(), isNull);
 
       final tabs = english
