@@ -147,6 +147,33 @@ Local alternative (needs an Android SDK + Java 17, not available in this proot):
   slow I/O. Flutter SDK itself is installed inside the Ubuntu rootfs (ext4).
 - Storage already accessible (`~/storage/downloads` works), no `termux-setup-storage` needed.
 
+## Verified (CI run 48293174914, branch `agent/focusflow-v2`, commit `080b84c`)
+
+Both jobs green on `ubuntu-latest` with Flutter **3.35.7**:
+
+| step | result |
+|---|---|
+| `flutter analyze` | `No issues found! (ran in 10.0s)` |
+| `flutter test` | `🎉 16 tests passed.` |
+| `flutter build apk --release` | `✓ Built build/app/outputs/flutter-apk/app-release.apk (48.8MB)` |
+| `flutter build web --release` | `✓ Built build/web` |
+| artifacts | `focusflow-apk` (23,578,255 B zip), `focusflow-web` (11,830,007 B zip) |
+
+## Why Flutter is pinned to 3.35.7
+
+Stable 3.50.2 breaks this codebase twice over, both discovered from real CI logs:
+
+1. `IconData` became `final`, so `phosphor_flutter 2.1.0` (latest) cannot compile:
+   `Error: The class 'IconData' can't be extended outside of its library because it's a final class.`
+   → the app now uses Material `Icons` and the `phosphor_flutter` dependency was removed
+   (its license file stays, per the rules).
+2. `package:flutter/material.dart` is deprecated in favour of `material_ui`, and `flutter analyze`
+   exits non-zero on those infos (`13 issues found` → exit 1).
+
+Migrating to `material_ui` would make the project unbuildable on 3.35 and below, so the workflow
+pins `flutter-version: '3.35.7'` (still the stable channel, just reproducible). To move to 3.47+,
+replace every `package:flutter/material.dart` import with `material_ui` and re-run CI.
+
 ## Progress log
 
 ### 2026-12-09
@@ -161,9 +188,17 @@ Local alternative (needs an Android SDK + Java 17, not available in this proot):
   snackbar), Review filter on Tasks now means "due for review", RTL/layout fixes, 44 px targets,
   `onDanger` palette token instead of `Colors.white`, tests and CI workflow.
 - Assets: every font/asset in `pubspec.yaml` exists; PNG and TTF magic bytes verified.
+- Pushed to `agent/focusflow-v2` and iterated against real CI logs: fixed a shadowed constructor
+  parameter (`timer.configure` on a nullable), `ReorderableListView.padding` needing `EdgeInsets`,
+  the Phosphor/IconData breakage, an off-screen test surface, and two genuine overflows
+  (`PillButton` labels, the review card's outer Row at 320 px).
+- Final run: analyze clean, 16/16 tests, APK + web artifacts uploaded.
 
-## UNVERIFIED (needs the first CI run)
+## UNVERIFIED
 
-- `flutter analyze` / `flutter test` / `flutter build apk` / `flutter build web` have never run
-  on this machine: no Flutter SDK by owner instruction. The workflow is the only verifier.
-- Visual fidelity and the RTL mirroring of icons are judged from code only (no screen, no browser).
+- Visual fidelity: no screen and no browser here, so layout/colour judgement comes from code and
+  from the widget tests only (no RenderFlex overflow at 320 px / textScaler 1.3 in both locales
+  and both themes).
+- Runtime behaviour on a real Android device (haptics, system sound, `shared_preferences`
+  round-trip after a real restart) — the APK is built but not installed here.
+- The `.github` workflow has never been run on `main`; it ran on `agent/focusflow-v2`.

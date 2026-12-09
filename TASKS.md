@@ -6,16 +6,18 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] T1 Environment — **changed by owner**: no local Flutter/Android SDK. Verification moved to
       GitHub Actions runners. (proot Ubuntu + arm64 Dart was set up and worked, but the 733 MB
       SDK download at 20–150 KB/s made local builds impractical.)
-- [~] T2 Analysis — code adapted + assets verified on disk; `flutter analyze` runs in CI
-- [~] T3 Build web — `flutter build web --release` runs in the `web` CI job
+- [x] T2 Analysis — `flutter analyze` → **No issues found!** (CI run 48293174914); every asset and
+      font in `pubspec.yaml` verified on disk (PNG/TTF magic bytes checked)
+- [x] T3 Build web — `✓ Built build/web`, artifact `focusflow-web` (11.8 MB zip) from CI
 - [x] T4 Layout & RTL review by reading code (directional APIs, mirroring, LTR digits, 44px
       targets, Semantics, RTL-aware bars) + 320px @1.3 widget test
-- [x] T5 Logic & tests written (`test/app_test.dart`, `test/layout_test.dart`); run in CI
+- [x] T5 Logic & tests — **16 tests passed** in CI (timer start/pause/reset/finish, background gap,
+      tasks add/toggle/filter/reorder, review→home, theme/lang, ar/en × light/dark, 320px)
 - [x] T6 Completion — persistence (`Store`/`PrefsStore`), finish feedback (haptic + sound +
       snackbar), background-correct timer from a stored end timestamp
 - [x] T7 Polish check vs Design spec (dark `_dark` images used through `Asset3D`)
-- [x] T8 APK via GitHub Actions (`.github/workflows/build-apk.yml`) + docs
-- [ ] T9 Final report — after the first green run
+- [x] T8 APK via GitHub Actions — `✓ Built ... app-release.apk (48.8MB)`, artifact `focusflow-apk`
+- [x] T9 Final report
 
 ## Decisions log
 
