@@ -163,14 +163,14 @@ Local alternative (needs an Android SDK + Java 17, not available in this proot):
   slow I/O. Flutter SDK itself is installed inside the Ubuntu rootfs (ext4).
 - Storage already accessible (`~/storage/downloads` works), no `termux-setup-storage` needed.
 
-## Verified (CI run 48313306423, branch `agent/focusflow-v2`, commit `d70acc9`)
+## Verified (CI run 48322956643, branch `agent/focusflow-v2`, commit `b7fe716`)
 
 Both jobs green on `ubuntu-latest` with Flutter **3.35.7**:
 
 | step | result |
 |---|---|
-| `flutter analyze` | `No issues found! (ran in 9.5s)` |
-| `flutter test` | `🎉 19 tests passed.` |
+| `flutter analyze` | `No issues found! (ran in 10.9s)` |
+| `flutter test` | `🎉 20 tests passed.` |
 | `flutter build apk --release` | `✓ Built build/app/outputs/flutter-apk/app-release.apk (48.0MB)` |
 | `flutter build web --release` | `✓ Built build/web` |
 | artifacts | `focusflow-apk`, `focusflow-web` |
