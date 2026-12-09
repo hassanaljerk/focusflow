@@ -303,4 +303,41 @@ void main() {
     expect(state.current!.en, 'Saved task');
     expect(find.text('15:00'), findsOneWidget);
   });
+
+  testWidgets('review tasks are ordered by interval under a pinned interval bar',
+      (tester) async {
+    final state = await pumpApp(tester, english: true);
+    await goTab(tester, 'Review');
+    await tester.tap(find.descendant(of: find.byType(Segmented), matching: find.text('All')));
+    await tester.pumpAndSettle();
+
+    double y(String t) => tester.getTopLeft(find.text(t)).dy;
+
+    // الفترات تصاعدياً: ١ يوم (Read) ← ٢ (Work) ← ٣ (Study)
+    expect(y('Read a Book'), lessThan(y('Work on Project')));
+    expect(y('Work on Project'), lessThan(y('Study for Exam')));
+    // الشريط فوق المحتوى القابل للتمرير
+    expect(y('Review intervals'), lessThan(y('Spaced repetition')));
+
+    // يبقى ظاهراً بعد تمرير القائمة
+    await tester.drag(find.byType(ListView).last, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('Review intervals'), findsOneWidget);
+
+    await teardown(tester, state);
+  });
+
+  testWidgets('history shows the personal record for the selected range', (tester) async {
+    final state = await pumpApp(tester, english: true);
+    await goTab(tester, 'History');
+
+    expect(find.text('Personal record'), findsOneWidget);
+    expect(find.text('12 days'), findsOneWidget); // أسبوع: ١٢ يوماً
+
+    await tester.tap(find.descendant(of: find.byType(Segmented), matching: find.text('Year')));
+    await tester.pumpAndSettle();
+    expect(find.text('34 days'), findsOneWidget);
+
+    await teardown(tester, state);
+  });
 }

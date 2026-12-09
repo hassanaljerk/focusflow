@@ -101,6 +101,7 @@ class S {
   String get notDueYet => t('لم يحن موعدها بعد', 'Not due yet');
   String get viewLabel => t('عرض', 'View');
   String get scheduleTitle => t('جدول المراجعة', 'Review schedule');
+  String get intervalsTitle => t('فترات المراجعة', 'Review intervals');
   String get scheduleSub => t('مبني على منحنى النسيان لإبنغهاوس',
       'Based on the Ebbinghaus forgetting curve');
   String get smartTitle => t('المؤقت الذكي', 'Smart timer');
@@ -119,6 +120,9 @@ class S {
   String get statSessions => t('جلسة', 'Sessions');
   String get statFocus => t('وقت التركيز', 'Focus time');
   String get statStreak => t('أيام متتالية', 'Day streak');
+  String get recordTitle => t('الرقم القياسي', 'Personal record');
+  String get recordSub =>
+      t('أفضل سلسلة تركيز حتى الآن', 'Your best focus streak so far');
   String get trendTitle => t('منحنى التركيز', 'Focus trend');
   String get progressTitle => t('تقدّم المراجعة', 'Review progress');
 

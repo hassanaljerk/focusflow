@@ -10,12 +10,15 @@ const String kDisplay = 'Kufi'; // Reem Kufi: عناوين وأرقام المؤ
 class Palette extends ThemeExtension<Palette> {
   const Palette({
     required this.bg,
+    required this.bgTop,
+    required this.bgBottom,
     required this.surface,
     required this.surfaceHi,
     required this.line,
     required this.ink,
     required this.muted,
     required this.brand,
+    required this.brandAlt,
     required this.brandSoft,
     required this.onBrand,
     required this.onDanger,
@@ -25,12 +28,21 @@ class Palette extends ThemeExtension<Palette> {
   });
 
   final Color bg;
+
+  /// طرفا خلفية الشاشة المتدرّجة (من الأعلى إلى الأسفل)
+  final Color bgTop;
+  final Color bgBottom;
+
   final Color surface;
   final Color surfaceHi;
   final Color line;
   final Color ink;
   final Color muted;
   final Color brand;
+
+  /// الطرف الثاني لتدرّج العلامة (أزرار وشرائح)
+  final Color brandAlt;
+
   final Color brandSoft;
   final Color onBrand;
   final Color onDanger;
@@ -41,12 +53,15 @@ class Palette extends ThemeExtension<Palette> {
   /// نهاري: «ورق ليلكي»
   static const Palette light = Palette(
     bg: Color(0xFFF6F3FB),
+    bgTop: Color(0xFFE6E0FA),
+    bgBottom: Color(0xFFF6F3FB),
     surface: Color(0xFFFFFFFF),
     surfaceHi: Color(0xFFEFEAFA),
     line: Color(0xFFE3DDF1),
     ink: Color(0xFF1D1738),
     muted: Color(0xFF6B648D),
     brand: Color(0xFF5B3FD9),
+    brandAlt: Color(0xFF8A6CF5),
     brandSoft: Color(0xFFECE7FB),
     onBrand: Color(0xFFFFFFFF),
     onDanger: Color(0xFFFFFFFF),
@@ -58,12 +73,15 @@ class Palette extends ThemeExtension<Palette> {
   /// ليلي: «منتصف الليل»
   static const Palette dark = Palette(
     bg: Color(0xFF0B0A14),
+    bgTop: Color(0xFF171330),
+    bgBottom: Color(0xFF0B0A14),
     surface: Color(0xFF13111F),
     surfaceHi: Color(0xFF1C1932),
     line: Color(0xFF2A2646),
     ink: Color(0xFFECEAF7),
     muted: Color(0xFF9490B8),
     brand: Color(0xFF8B72FF),
+    brandAlt: Color(0xFFA78BFF),
     brandSoft: Color(0xFF241F46),
     onBrand: Color(0xFF0B0A14),
     onDanger: Color(0xFF0B0A14),
@@ -81,12 +99,15 @@ class Palette extends ThemeExtension<Palette> {
     Color l(Color a, Color b) => Color.lerp(a, b, t)!;
     return Palette(
       bg: l(bg, other.bg),
+      bgTop: l(bgTop, other.bgTop),
+      bgBottom: l(bgBottom, other.bgBottom),
       surface: l(surface, other.surface),
       surfaceHi: l(surfaceHi, other.surfaceHi),
       line: l(line, other.line),
       ink: l(ink, other.ink),
       muted: l(muted, other.muted),
       brand: l(brand, other.brand),
+      brandAlt: l(brandAlt, other.brandAlt),
       brandSoft: l(brandSoft, other.brandSoft),
       onBrand: l(onBrand, other.onBrand),
       onDanger: l(onDanger, other.onDanger),
@@ -103,6 +124,40 @@ extension PaletteContext on BuildContext {
 
 /// لون بشفافية (بدون withOpacity لتجنّب التحذيرات بين إصدارات Flutter)
 Color tint(Color c, [double a = .12]) => c.withAlpha((a * 255).round());
+
+/// تدرّج العلامة: من brand إلى brandAlt. يتبع الاتجاه تلقائياً (RTL/LTR).
+LinearGradient brandGradient(Palette p) => LinearGradient(
+      begin: AlignmentDirectional.topStart,
+      end: AlignmentDirectional.bottomEnd,
+      colors: [p.brand, p.brandAlt],
+    );
+
+/// ظل ملوّن خفيف تحت الأزرار والعناصر البارزة.
+List<BoxShadow> brandShadow(
+  Palette p, {
+  double alpha = .32,
+  double blur = 16,
+  double dy = 6,
+}) =>
+    [
+      BoxShadow(
+        color: p.brand.withAlpha((alpha * 255).round()),
+        blurRadius: blur,
+        offset: Offset(0, dy),
+      ),
+    ];
+
+/// ظل البطاقات الناعم: ليلكي خفيف نهاراً وأسود أعمق ليلاً.
+List<BoxShadow> cardShadow(BuildContext context, Palette p) {
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  return [
+    BoxShadow(
+      color: dark ? const Color(0x59000000) : p.brand.withAlpha(18),
+      blurRadius: dark ? 24 : 18,
+      offset: const Offset(0, 6),
+    ),
+  ];
+}
 
 /// نص الواجهة. لا نستخدم letterSpacing أبداً: التباعد يكسر وصل الحروف العربية.
 TextStyle uiText(

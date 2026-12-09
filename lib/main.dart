@@ -127,22 +127,32 @@ class Shell extends StatelessWidget {
         systemNavigationBarIconBrightness: app.dark ? Brightness.light : Brightness.dark,
       ),
     );
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        bottom: false,
-        child: AnimatedSwitcher(
-          duration: motion(context, 260),
-          switchInCurve: Curves.easeOut,
-          switchOutCurve: Curves.easeIn,
-          transitionBuilder: (child, anim) => FadeTransition(opacity: anim, child: child),
-          child: KeyedSubtree(
-            key: ValueKey<int>(app.tab),
-            child: _pages[app.tab],
-          ),
+    return Container(
+      // خلفية متدرّجة ثابتة خلف كل الشاشات (على طريقة المشروع الأول)
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [p.bgTop, p.bgBottom],
         ),
       ),
-      bottomNavigationBar: const _NavBar(),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          bottom: false,
+          child: AnimatedSwitcher(
+            duration: motion(context, 260),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, anim) => FadeTransition(opacity: anim, child: child),
+            child: KeyedSubtree(
+              key: ValueKey<int>(app.tab),
+              child: _pages[app.tab],
+            ),
+          ),
+        ),
+        bottomNavigationBar: const _NavBar(),
+      ),
     );
   }
 }
@@ -169,77 +179,83 @@ class _NavBar extends StatelessWidget {
       (Icons.bar_chart, Icons.bar_chart, s.navHistory, 0),
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: p.surface,
-        border: Border(top: BorderSide(color: p.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 6),
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: Pressable(
-                    scale: .94,
-                    onTap: () => app.setTab(i),
-                    semanticLabel: items[i].$3,
-                    child: SizedBox(
-                      height: 58,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          AnimatedContainer(
-                            duration: motion(context, 260),
-                            curve: Curves.easeOutCubic,
-                            width: app.tab == i ? 58 : 34,
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: app.tab == i ? p.brandSoft : Colors.transparent,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Icon(
-                                  app.tab == i ? items[i].$2 : items[i].$1,
-                                  size: 24,
-                                  color: app.tab == i ? p.brand : p.muted,
-                                ),
-                                if (items[i].$4 > 0)
-                                  PositionedDirectional(
-                                    top: -7,
-                                    end: -9,
-                                    child: CountBadge(s.d(items[i].$4)),
+    return SafeArea(
+      top: false,
+      // شريط عائم بزوايا مستديرة وظل ناعم، تظهر خلفه الخلفية المتدرّجة
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 12),
+        child: Container(
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: p.line),
+            boxShadow: cardShadow(context, p),
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 6),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: Pressable(
+                      scale: .94,
+                      onTap: () => app.setTab(i),
+                      semanticLabel: items[i].$3,
+                      child: SizedBox(
+                        height: 58,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            AnimatedContainer(
+                              duration: motion(context, 260),
+                              curve: Curves.easeOutCubic,
+                              width: app.tab == i ? 58 : 34,
+                              height: 32,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: app.tab == i ? p.brandSoft : Colors.transparent,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Icon(
+                                    app.tab == i ? items[i].$2 : items[i].$1,
+                                    size: 24,
+                                    color: app.tab == i ? p.brand : p.muted,
                                   ),
-                              ],
+                                  if (items[i].$4 > 0)
+                                    PositionedDirectional(
+                                      top: -7,
+                                      end: -9,
+                                      child: CountBadge(s.d(items[i].$4)),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 3),
-                          AnimatedDefaultTextStyle(
-                            duration: motion(context, 200),
-                            style: uiText(
-                              app.tab == i ? p.brand : p.muted,
-                              12,
-                              weight: app.tab == i ? FontWeight.w700 : FontWeight.w500,
-                              height: 1.2,
+                            const SizedBox(height: 3),
+                            AnimatedDefaultTextStyle(
+                              duration: motion(context, 200),
+                              style: uiText(
+                                app.tab == i ? p.brand : p.muted,
+                                12,
+                                weight: app.tab == i ? FontWeight.w700 : FontWeight.w500,
+                                height: 1.2,
+                              ),
+                              child: Text(
+                                items[i].$3,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                              ),
                             ),
-                            child: Text(
-                              items[i].$3,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

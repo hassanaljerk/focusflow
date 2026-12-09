@@ -38,3 +38,13 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
   `(IconData, IconData, String, int)` nav tuples are valid.
 - 2026-12-09 (owner instruction): do not download Flutter or the Android SDK in Termux. All
   analysis, tests, web build and APK build happen on GitHub runners.
+- 2026-12-09 (owner instruction): merge with the first project, biased toward its design, without
+  adding images. Applied its visual language — lavender top-to-bottom gradient behind every screen,
+  22 px soft-shadow cards, gradient brand buttons (`brand` → `brandAlt`), floating rounded nav bar —
+  while keeping the v2 structure and features. The first project ships no image files at all, so
+  `assets/images/*` stays exactly as it was (nothing added, nothing removed).
+- 2026-12-09: Review intervals (1 → 3 → 7 → 14 → 30 days) moved out of the scrolling list into a
+  fixed bar under the screen title, so the schedule stays visible while scrolling. Review cards are
+  sorted ascending by `ReviewItem.days`.
+- 2026-12-09: History gained a "personal record" card (best day streak per range) above the three
+  stat tiles.

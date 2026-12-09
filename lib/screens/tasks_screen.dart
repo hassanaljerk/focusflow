@@ -117,7 +117,11 @@ class _TasksScreenState extends State<TasksScreen> {
                   child: Container(
                     width: 48,
                     height: 48,
-                    decoration: BoxDecoration(color: p.brand, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: brandGradient(p),
+                      boxShadow: brandShadow(p, alpha: .3, blur: 12, dy: 4),
+                    ),
                     alignment: Alignment.center,
                     child: Transform(
                       alignment: Alignment.center,

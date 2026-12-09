@@ -11,6 +11,7 @@ class _Range {
     required this.sessions,
     required this.hours,
     required this.streak,
+    required this.record,
     required this.progress,
   });
 
@@ -19,6 +20,7 @@ class _Range {
   final int sessions;
   final int hours;
   final int streak;
+  final int record; // الرقم القياسي: أطول سلسلة أيام
   final int progress; // نسبة تقدّم المراجعة
 }
 
@@ -29,6 +31,7 @@ const _week = _Range(
   sessions: 18,
   hours: 9,
   streak: 5,
+  record: 12,
   progress: 85,
 );
 const _month = _Range(
@@ -37,6 +40,7 @@ const _month = _Range(
   sessions: 71,
   hours: 36,
   streak: 5,
+  record: 16,
   progress: 78,
 );
 const _year = _Range(
@@ -45,6 +49,7 @@ const _year = _Range(
   sessions: 640,
   hours: 312,
   streak: 21,
+  record: 34,
   progress: 81,
 );
 
@@ -78,6 +83,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
           index: _range,
           onChanged: (i) => setState(() => _range = i),
         ),
+        const SizedBox(height: 14),
+        // الرقم القياسي: أطول سلسلة أيام حقّقها المستخدم في الفترة المختارة.
+        _RecordCard(days: data.record),
         const SizedBox(height: 14),
         Row(
           children: [
@@ -151,6 +159,68 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 }
 
+/// بطاقة الرقم القياسي: أبرز ما في السجل، بتدرّج العلامة.
+class _RecordCard extends StatelessWidget {
+  const _RecordCard({required this.days});
+
+  final int days;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final p = context.pal;
+    return Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: brandGradient(p),
+        boxShadow: brandShadow(p, alpha: .28, blur: 18, dy: 6),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: p.onBrand.withAlpha(36),
+            ),
+            child: Icon(Icons.emoji_events, size: 24, color: p.onBrand),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  s.recordTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: uiText(p.onBrand, 12.5, weight: FontWeight.w700, height: 1.3),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  s.dayPhrase(days),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: displayText(p.onBrand, 24, weight: 700, height: 1.15),
+                ),
+                Text(
+                  s.recordSub,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: uiText(p.onBrand.withAlpha(216), 12, height: 1.4),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Stat extends StatelessWidget {
   const _Stat({required this.asset, required this.value, required this.label});
 
@@ -220,7 +290,13 @@ class _BarChart extends StatelessWidget {
                           child: Container(
                             width: barW,
                             decoration: BoxDecoration(
-                              color: i == peak ? p.brand : tint(p.brand, .38),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: i == peak
+                                    ? [p.brandAlt, p.brand]
+                                    : [tint(p.brandAlt, .55), tint(p.brand, .3)],
+                              ),
                               borderRadius: BorderRadius.circular(7),
                             ),
                           ),

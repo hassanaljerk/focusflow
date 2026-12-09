@@ -95,13 +95,14 @@ class Asset3D extends StatelessWidget {
   }
 }
 
-/// سطح بحدّ رفيع بدل الظل (على طريقة Linear/Oura في Refero)
+/// بطاقة ناعمة: زوايا ٢٢ وظل ملوّن خفيف (على طريقة المشروع الأول)،
+/// مع حدّ شعري رفيع يبقي الحافة واضحة على الخلفيات المتدرّجة.
 class Surface extends StatelessWidget {
   const Surface({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.radius = 20,
+    this.radius = 22,
     this.color,
     this.border = true,
   });
@@ -121,6 +122,7 @@ class Surface extends StatelessWidget {
         color: color ?? p.surface,
         borderRadius: BorderRadius.circular(radius),
         border: border ? Border.all(color: p.line, width: 1) : null,
+        boxShadow: cardShadow(context, p),
       ),
       child: child,
     );
@@ -204,8 +206,10 @@ class IconBtn extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: filled ? p.brand : p.surface,
-          border: Border.all(color: filled ? p.brand : p.line),
+          color: filled ? null : p.surface,
+          gradient: filled ? brandGradient(p) : null,
+          border: filled ? null : Border.all(color: p.line),
+          boxShadow: filled ? brandShadow(p, alpha: .28, blur: 12, dy: 4) : null,
         ),
         child: child,
       ),
@@ -223,10 +227,10 @@ class ScreenTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 24, 14),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 12),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: displayText(p.ink, 32))),
+          Expanded(child: Text(title, style: displayText(p.ink, 30, weight: 700))),
           if (trailing != null) trailing!,
         ],
       ),
@@ -271,9 +275,11 @@ class PillButton extends StatelessWidget {
           padding: compact ? const EdgeInsets.symmetric(horizontal: 18) : null,
           alignment: compact ? null : Alignment.center,
           decoration: BoxDecoration(
-            color: filled ? p.brand : Colors.transparent,
+            color: filled ? null : Colors.transparent,
+            gradient: filled ? brandGradient(p) : null,
             borderRadius: BorderRadius.circular(height / 2),
-            border: Border.all(color: filled ? p.brand : p.line),
+            border: filled ? null : Border.all(color: p.line),
+            boxShadow: filled ? brandShadow(p) : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

@@ -25,41 +25,52 @@ class _ReviewScreenState extends State<ReviewScreen> {
       if (_tab == 0) return r.due;
       if (_tab == 1) return !r.due;
       return true;
-    }).toList();
+    }).toList()
+      // ترتيب حسب الفترة: ١ ← ٣ ← ٧ ← ١٤ ← ٣٠ يوماً
+      ..sort((a, b) => a.days.compareTo(b.days));
 
-    return ListView(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 24),
+    return Column(
       children: [
         ScreenTitle(
           s.reviewTitle,
           trailing: Asset3D('spiral_calendar', 40),
         ),
-        const _Banner(),
-        const SizedBox(height: 16),
-        Segmented(
-          labels: [s.dueToday, s.upcoming, s.rAll],
-          index: _tab,
-          onChanged: (i) => setState(() => _tab = i),
-          badges: {0: s.d(dueCount)},
+        // فترات المراجعة مثبّتة أعلى الشاشة، تبقى ظاهرة أثناء التمرير.
+        const Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(20, 0, 20, 12),
+          child: _IntervalBar(),
         ),
-        const SizedBox(height: 14),
-        AnimatedSwitcher(
-          duration: motion(context, 240),
-          child: Column(
-            key: ValueKey<int>(_tab),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 24),
             children: [
-              for (final r in list)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _ReviewCard(item: r),
+              const _Banner(),
+              const SizedBox(height: 16),
+              Segmented(
+                labels: [s.dueToday, s.upcoming, s.rAll],
+                index: _tab,
+                onChanged: (i) => setState(() => _tab = i),
+                badges: {0: s.d(dueCount)},
+              ),
+              const SizedBox(height: 14),
+              AnimatedSwitcher(
+                duration: motion(context, 240),
+                child: Column(
+                  key: ValueKey<int>(_tab),
+                  children: [
+                    for (final r in list)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _ReviewCard(item: r),
+                      ),
+                  ],
                 ),
+              ),
+              const SizedBox(height: 4),
+              const _SmartTimerCard(),
             ],
           ),
         ),
-        const SizedBox(height: 4),
-        const _ScheduleCard(),
-        const SizedBox(height: 14),
-        const _SmartTimerCard(),
       ],
     );
   }
@@ -233,9 +244,10 @@ class _ReviewCard extends StatelessWidget {
   }
 }
 
-/// جدول المراجعة: خط زمني حقيقي (١ ← ٣ ← ٧ ← ١٤ ← ٣٠ يوماً)، فالترقيم هنا يدلّ على تسلسل فعلي.
-class _ScheduleCard extends StatelessWidget {
-  const _ScheduleCard();
+/// شريط فترات المراجعة المثبّت أعلى الشاشة: ١ ← ٣ ← ٧ ← ١٤ ← ٣٠ يوماً.
+/// خارج قائمة التمرير، فيبقى المرجع الزمني ظاهراً دائماً.
+class _IntervalBar extends StatelessWidget {
+  const _IntervalBar();
 
   static const List<int> _days = [1, 3, 7, 14, 30];
 
@@ -244,41 +256,35 @@ class _ScheduleCard extends StatelessWidget {
     final s = S.of(context);
     final p = context.pal;
     return Surface(
-      padding: const EdgeInsets.all(18),
+      radius: 18,
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.autorenew, size: 28, color: p.brand),
-              const SizedBox(width: 10),
+              Icon(Icons.autorenew, size: 17, color: p.brand),
+              const SizedBox(width: 6),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(s.scheduleTitle, style: displayText(p.ink, 18)),
-                    Text(s.scheduleSub, style: uiText(p.muted, 12.5)),
-                  ],
+                child: Text(
+                  s.intervalsTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: uiText(p.ink, 13, weight: FontWeight.w700),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 8),
           Row(
             children: [
-              for (var i = 0; i < _days.length; i++) ...[
-                _Step(done: i == 0, label: s.d(i + 1), day: s.dayPhrase(_days[i])),
-                if (i != _days.length - 1)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 22),
-                      child: Container(
-                        height: 2,
-                        color: i == 0 ? p.brand : p.line,
-                      ),
-                    ),
+              for (var i = 0; i < _days.length; i++)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: _DayChip(s.dayPhrase(_days[i]), done: i == 0),
                   ),
-              ],
+                ),
             ],
           ),
         ],
@@ -287,43 +293,36 @@ class _ScheduleCard extends StatelessWidget {
   }
 }
 
-class _Step extends StatelessWidget {
-  const _Step({required this.done, required this.label, required this.day});
+class _DayChip extends StatelessWidget {
+  const _DayChip(this.label, {required this.done});
 
-  final bool done;
   final String label;
-  final String day;
+  final bool done;
 
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 30,
-          height: 30,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: done ? p.brand : p.brandSoft,
-          ),
-          child: done
-              ? Icon(Icons.check, size: 16, color: p.onBrand)
-              : Text(label, style: uiText(p.ink, 13, weight: FontWeight.w700, height: 1.1)),
-        ),
-        const SizedBox(height: 6),
-        SizedBox(
-          width: 46,
-          child: Text(
-            day,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: uiText(p.muted, 11.5, weight: FontWeight.w600),
+    return Container(
+      height: 26,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      decoration: BoxDecoration(
+        color: done ? p.brand : p.brandSoft,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          maxLines: 1,
+          style: uiText(
+            done ? p.onBrand : p.ink,
+            11.5,
+            weight: FontWeight.w600,
+            height: 1.2,
           ),
         ),
-      ],
+      ),
     );
   }
 }
